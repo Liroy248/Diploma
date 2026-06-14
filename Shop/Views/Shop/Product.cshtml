@@ -1,0 +1,537 @@
+﻿@model Shop.Data.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var firstVariant = Model.ProductVariants.FirstOrDefault();
+    var isAuth = User.Identity?.IsAuthenticated ?? false;
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/css/product-page.css" asp-append-version="true" />
+}
+
+<div class="product-page">
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb" style="font-size:13px">
+            <li class="breadcrumb-item">
+                <a href="/" style="color:var(--sh-accent)">Головна</a>
+            </li>
+            @if (Model.Category != null)
+            {
+                <li class="breadcrumb-item">
+                    <a href="/Shop/Category/@Model.Category.CategoryID" style="color:var(--sh-accent)">
+                        @Model.Category.Name
+                    </a>
+                </li>
+            }
+            <li class="breadcrumb-item active" style="color:var(--sh-text-muted)">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-0">
+
+        <div class="col-md-5 col-12">
+            <div class="pg-gallery">
+                <div class="pg-main-img-wrap">
+                    <div class="pg-main-img-track" id="pgMainTrack">
+                        @if (firstVariant?.ProductImages.Any() == true)
+                        {
+                            foreach (var img in firstVariant.ProductImages.OrderByDescending(i => i.IsPrimary == true))
+                            {
+                                <img class="pg-main-img-slide" src="/photos/@img.ImageURL" alt="@Model.Name">
+                            }
+                        }
+                        else
+                        {
+                            <div class="pg-main-placeholder"><i class="bi bi-image"></i></div>
+                        }
+                    </div>
+                </div>
+                <div class="pg-thumbs" id="pgThumbs">
+                    @if (firstVariant?.ProductImages.Any() == true)
+                    {
+                        int ti = 0;
+                        foreach (var img in firstVariant.ProductImages.OrderByDescending(i => i.IsPrimary == true))
+                        {
+                            <div class="pg-thumb @(ti == 0 ? "active" : "")" data-idx="@ti"
+                                 onclick="pgGoToSlide(@ti)">
+                                <img src="/photos/@img.ImageURL" alt="">
+                            </div>
+                            ti++;
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7 col-12">
+            <div class="pg-info">
+
+                <div class="pg-category">@Model.Category?.Name</div>
+                <h1 class="pg-name">@Model.Name</h1>
+
+                <div class="pg-price-wrap">
+                    <span class="pg-price" id="pgPrice">
+                        @(firstVariant != null ? firstVariant.Price.ToString("N0") : "—") ₴
+                    </span>
+                    <span id="pgPriceOld"></span>
+                    <span id="pgBadgeSale"></span>
+                </div>
+
+                <div class="pg-stock mb-3" id="pgStock">
+                    @{ var stock = firstVariant?.StockQuantity ?? 0; }
+                    <span class="pg-stock-dot"
+                          style="background:@(stock > 0 ? "var(--sh-accent)" : "#dc2626")"></span>
+                    <span style="color:@(stock > 0 ? "var(--sh-accent)" : "#dc2626")">
+                        @(stock > 0 ? $"В наявності: {stock} шт" : "Немає в наявності")
+                    </span>
+                </div>
+
+                <div id="pgAttrSwitchers"></div>
+
+                <div class="mb-3" id="pgQtyWrap" style="display:none">
+                    <div class="pg-attr-label mb-2">Кількість</div>
+                    <div class="pg-qty-wrap">
+                        <button class="pg-qty-btn" onclick="pgChangeQty(-1)">−</button>
+                        <input type="number" class="pg-qty-input" id="pgQtyInput"
+                               value="1" min="1" readonly>
+                        <button class="pg-qty-btn" onclick="pgChangeQty(1)">+</button>
+                    </div>
+                    <div class="mt-1" id="pgQtyHint"
+                         style="font-size:12px;color:var(--sh-text-muted)"></div>
+                </div>
+
+                <button class="pg-cart-btn w-100 mb-3" id="pgCartBtn" onclick="pgAddToCart()">
+                    <i class="bi bi-cart-plus"></i> В кошик
+                </button>
+
+                <ul class="nav pg-tabs border-bottom mb-0" id="pgTabsList">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-tab="desc">Опис</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-tab="attrs">Характеристики</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-tab="ai">✨ Для мого улюбленця</button>
+                    </li>
+                </ul>
+
+                <div class="pg-tab-content">
+
+                    <div id="tab-desc">
+                        @if (!string.IsNullOrWhiteSpace(Model.Description))
+                        {
+                            <div style="font-size:14px;line-height:1.7;color:var(--sh-text)">
+                                @Model.Description
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="color:var(--sh-text-muted);font-size:14px">Опис відсутній</div>
+                        }
+                    </div>
+
+                    <div id="tab-attrs" style="display:none">
+                        <table class="table table-sm pg-attrs-table mb-0" id="pgAttrsTable">
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div id="tab-ai" style="display:none">
+                        @if (!isAuth)
+                        {
+                            <div class="pg-ai-not-auth">
+                                <i class="bi bi-person-lock"></i>
+                                <div style="font-size:14px;color:var(--sh-text)">
+                                    Увійдіть щоб отримати персональні рекомендації
+                                </div>
+                                <a href="/Account/Login" class="pg-cart-btn px-4"
+                                   style="height:40px;font-size:14px;text-decoration:none;width:auto">
+                                    Увійти
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div id="pgAiContent"></div>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+const PG_PRODUCT = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+    productID            = Model.ProductID,
+    name                 = Model.Name,
+    technicalDescription = Model.TechnicalDescription,
+    variants = Model.ProductVariants.Select(v => new {
+        variantID            = v.VariantID,
+        sku                  = v.SKU,
+        price                = v.Price,
+        stockQuantity        = v.StockQuantity ?? 0,
+        showQuantitySelector = v.ShowQuantitySelector,
+        minQuantity          = v.MinQuantity,
+        quantityStep         = v.QuantityStep,
+        images = v.ProductImages
+            .OrderByDescending(i => i.IsPrimary == true)
+            .Select(i => new { url = "/photos/" + i.ImageURL, isPrimary = i.IsPrimary ?? false })
+            .ToList(),
+        attributes = v.VariantAttributeValues
+            .Where(vav => vav.Attribute != null && vav.Attribute.IsGrouping)
+            .OrderBy(vav => vav.Attribute.SortOrder)
+            .Select(vav => new {
+                attributeID = vav.AttributeID,
+                name        = vav.Attribute!.Name,
+                displayType = vav.Attribute.DisplayType,
+                optionID    = vav.OptionID,
+                value       = vav.Option!.Value,
+                colorHex    = vav.Option.ColorHex
+            }).ToList(),
+        allAttributes = v.VariantAttributeValues
+            .OrderBy(vav => vav.Attribute.Name)
+            .Select(vav => new {
+                name  = vav.Attribute!.Name,
+                value = vav.Option!.Value
+            }).ToList(),
+        discountPrice = (decimal?)null
+    }).ToList()
+}));
+
+const PG_IS_AUTH = @Html.Raw(isAuth ? "true" : "false");
+
+let pgSelected     = {};
+let pgCurrentVI    = 0;
+let pgCurrentSlide = 0;
+const pgAiCache    = {};
+let pgAiLoaded     = false;
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const v0 = PG_PRODUCT.variants[0];
+    if (v0) (v0.attributes || []).forEach(a => { pgSelected[a.attributeID] = a.optionID; });
+    await loadDiscounts();
+    renderAttrSwitchers();
+    renderAttrsTable();
+    initTabs();
+    initGallerySwipe();
+    const v = PG_PRODUCT.variants[pgCurrentVI];
+    if (v) { updatePrice(v); updateStock(v); updateQty(v); }
+});
+
+async function loadDiscounts() {
+    try {
+        const ids  = PG_PRODUCT.variants.map(v => v.variantID);
+        const resp = await fetch('/Shop/GetVariantDiscounts', {
+            method : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body   : JSON.stringify(ids)
+        });
+        const discounts = await resp.json();
+        discounts.forEach(d => {
+            const v = PG_PRODUCT.variants.find(x => x.variantID === d.variantID);
+            if (v) v.discountPrice = d.discountPrice;
+        });
+    } catch {}
+}
+
+function groupAttrs(variants) {
+    const map = new Map();
+    variants.forEach((v, vi) => {
+        (v.attributes || []).forEach(a => {
+            if (!map.has(a.attributeID))
+                map.set(a.attributeID, { ...a, options: new Map() });
+            const attr = map.get(a.attributeID);
+            if (!attr.options.has(a.optionID))
+                attr.options.set(a.optionID, { ...a, variantIdxs: [] });
+            attr.options.get(a.optionID).variantIdxs.push(vi);
+        });
+    });
+    return map;
+}
+
+function renderAttrSwitchers() {
+    const container = document.getElementById('pgAttrSwitchers');
+    const attrMap   = groupAttrs(PG_PRODUCT.variants);
+    if (!attrMap.size) { container.innerHTML = ''; return; }
+    let html = '';
+    attrMap.forEach(attr => {
+        const currentOpt = attr.options.get(pgSelected[attr.attributeID]);
+        html += `<div class="pg-attr-section">
+            <div class="pg-attr-label">
+                ${esc(attr.name)}: <span>${currentOpt ? esc(currentOpt.value) : ''}</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">`;
+        attr.options.forEach(opt => {
+            const isActive = pgSelected[attr.attributeID] === opt.optionID;
+            const hasStock = opt.variantIdxs.some(vi => {
+                const v = PG_PRODUCT.variants[vi];
+                return Object.entries(pgSelected).every(([aid, oid]) => {
+                    if (+aid === attr.attributeID) return true;
+                    return v.attributes?.some(a => a.attributeID === +aid && a.optionID === +oid);
+                }) && (v.stockQuantity ?? 0) > 0;
+            });
+            const onclick = `pgSelectAttr(${attr.attributeID},${opt.optionID})`;
+            if (attr.displayType === 'color') {
+                html += `<div class="pg-swatch ${isActive?'active':''} ${!hasStock?'pg-disabled':''}"
+                              style="background:${esc(opt.colorHex||'#ccc')}"
+                              title="${esc(opt.value)}" onclick="${onclick}"></div>`;
+            } else if (attr.displayType === 'photo') {
+                const img = PG_PRODUCT.variants[opt.variantIdxs[0]]?.images?.[0];
+                html += `<div class="pg-swatch pg-swatch-photo ${isActive?'active':''} ${!hasStock?'pg-disabled':''}"
+                              title="${esc(opt.value)}" onclick="${onclick}">
+                    ${img?`<img src="${esc(img.url)}" style="width:100%;height:100%;object-fit:cover" alt="">`:''}</div>`;
+            } else {
+                html += `<button class="pg-pill btn ${isActive?'active':''} ${!hasStock?'pg-disabled':''}"
+                                 onclick="${onclick}">${esc(opt.value)}</button>`;
+            }
+        });
+        html += `</div></div>`;
+    });
+    container.innerHTML = html;
+}
+
+function pgSelectAttr(attrId, optId) {
+    pgSelected[attrId] = optId;
+    const vi = PG_PRODUCT.variants.findIndex(v =>
+        Object.entries(pgSelected).every(([aid, oid]) =>
+            v.attributes?.some(a => a.attributeID === +aid && a.optionID === +oid)
+        )
+    );
+    pgCurrentVI = vi >= 0 ? vi : pgCurrentVI;
+    const v = PG_PRODUCT.variants[pgCurrentVI];
+    renderAttrSwitchers(); updatePrice(v); updateStock(v); updateQty(v);
+    updateGallery(v); renderAttrsTable();
+}
+
+function updatePrice(v) {
+    const price   = v.discountPrice ?? v.price;
+    const hasDisc = v.discountPrice != null;
+    document.getElementById('pgPrice').textContent   = fmtPrice(price) + ' ₴';
+    document.getElementById('pgPriceOld').innerHTML  = hasDisc
+        ? `<span class="pg-price-old">${fmtPrice(v.price)} ₴</span>` : '';
+    document.getElementById('pgBadgeSale').innerHTML = hasDisc
+        ? `<span class="pg-badge-sale">АКЦІЯ</span>` : '';
+}
+
+function updateStock(v) {
+    const stock = v.stockQuantity ?? 0;
+    const color = stock > 0 ? 'var(--sh-accent)' : '#dc2626';
+    document.getElementById('pgStock').innerHTML =
+        `<span class="pg-stock-dot" style="background:${color}"></span>
+         <span style="color:${color}">${stock > 0 ? `В наявності: ${stock} шт` : 'Немає в наявності'}</span>`;
+    const btn = document.getElementById('pgCartBtn');
+    btn.disabled  = stock === 0;
+    btn.innerHTML = stock > 0
+        ? '<i class="bi bi-cart-plus"></i> В кошик'
+        : '<i class="bi bi-x-circle"></i> Немає в наявності';
+}
+
+function updateQty(v) {
+    const wrap  = document.getElementById('pgQtyWrap');
+    const input = document.getElementById('pgQtyInput');
+    const hint  = document.getElementById('pgQtyHint');
+    if (v.showQuantitySelector) {
+        wrap.style.display = '';
+        input.min = v.minQuantity; input.step = v.quantityStep; input.value = v.minQuantity;
+        hint.textContent = v.quantityStep > 1
+            ? `Крок: ${v.quantityStep} шт. Мінімум: ${v.minQuantity} шт.` : '';
+    } else { wrap.style.display = 'none'; input.value = 1; }
+}
+
+function pgChangeQty(dir) {
+    const v     = PG_PRODUCT.variants[pgCurrentVI];
+    const input = document.getElementById('pgQtyInput');
+    const step  = v.quantityStep || 1;
+    const min   = v.minQuantity  || 1;
+    let   val   = parseInt(input.value) + dir * step;
+    input.value = Math.max(min, val);
+}
+
+function updateGallery(v) {
+    const track  = document.getElementById('pgMainTrack');
+    const thumbs = document.getElementById('pgThumbs');
+    const imgs   = v.images || [];
+    if (!imgs.length) {
+        track.innerHTML = `<div class="pg-main-placeholder"><i class="bi bi-image"></i></div>`;
+        thumbs.innerHTML = ''; return;
+    }
+    track.innerHTML  = imgs.map(img => `<img class="pg-main-img-slide" src="${esc(img.url)}" alt="">`).join('');
+    thumbs.innerHTML = imgs.map((img,i) =>
+        `<div class="pg-thumb ${i===0?'active':''}" onclick="pgGoToSlide(${i})">
+            <img src="${esc(img.url)}" alt=""></div>`
+    ).join('');
+    pgGoToSlide(0);
+}
+
+function pgGoToSlide(idx) {
+    pgCurrentSlide = idx;
+    document.getElementById('pgMainTrack').style.transform = `translateX(-${idx*100}%)`;
+    document.querySelectorAll('.pg-thumb').forEach((t,i) => t.classList.toggle('active', i===idx));
+}
+
+function initGallerySwipe() {
+    const track = document.getElementById('pgMainTrack');
+    if (!track) return;
+    let tx = 0;
+    track.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive:true });
+    track.addEventListener('touchend', e => {
+        const diff  = tx - e.changedTouches[0].clientX;
+        const total = (PG_PRODUCT.variants[pgCurrentVI]?.images||[]).length;
+        if (Math.abs(diff) > 40)
+            pgGoToSlide(Math.max(0, Math.min(total-1, pgCurrentSlide+(diff>0?1:-1))));
+    });
+}
+
+function renderAttrsTable() {
+    const v     = PG_PRODUCT.variants[pgCurrentVI];
+    const tbody = document.querySelector('#pgAttrsTable tbody');
+    if (!tbody) return;
+    tbody.innerHTML = (v.allAttributes||[]).map(a =>
+        `<tr><td>${esc(a.name)}</td><td>${esc(a.value)}</td></tr>`
+    ).join('') || `<tr><td colspan="2" class="text-muted">Немає характеристик</td></tr>`;
+}
+
+function initTabs() {
+    document.querySelectorAll('#pgTabsList .nav-link').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#pgTabsList .nav-link').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const tab = this.dataset.tab;
+            ['desc','attrs','ai'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) el.style.display = t === tab ? '' : 'none';
+            });
+            if (tab === 'ai' && PG_IS_AUTH && !pgAiLoaded) {
+                pgAiLoaded = true;
+                loadAiPets();
+            }
+        });
+    });
+}
+
+        async function loadAiPets() {
+            const container = document.getElementById('pgAiContent');
+            container.innerHTML = `<div class="pg-ai-loading">
+        <i class="bi bi-arrow-repeat" style="animation:spin .8s linear infinite"></i> Завантаження...
+    </div>`;
+            try {
+                const resp = await fetch('/Account/GetPets');
+                const pets = await resp.json();
+
+                if (!pets.length) {
+                    container.innerHTML = `<div class="pg-ai-no-pets">
+                Здається, ви забули зареєструвати свого улюбленця 🐾<br>
+                Та не страшно —
+                <a href="/Account" style="color:var(--sh-accent);font-weight:600">перейдіть за посиланням</a>
+                та збережіть дані про свого улюбленця!
+            </div>`;
+                    return;
+                }
+
+                // Зберігаємо петів глобально щоб уникнути проблем з екрануванням
+                window._pgPets = pets;
+
+                const cards = pets.map((pet, i) => {
+                    const photo = pet.photoUrl
+                        ? `<img src="${esc(pet.photoUrl)}" alt="${esc(pet.name)}">`
+                        : `<i class="bi bi-heart"></i>`;
+                    return `<div class="pg-ai-pet-card" id="ai-pet-${pet.petID}"
+                         onclick="pgAiRequest(${i})">
+                <div class="pg-ai-pet-photo">${photo}</div>
+                <div class="pg-ai-pet-name">${esc(pet.name)}</div>
+                <div class="pg-ai-pet-species">${esc(pet.species)}</div>
+            </div>`;
+                }).join('');
+
+                container.innerHTML = `
+        <div style="font-size:13px;color:var(--sh-text-muted);margin-bottom:10px">
+            Оберіть улюбленця щоб отримати персональну рекомендацію:
+        </div>
+        <div class="pg-ai-pets-carousel">${cards}</div>
+        <div id="pgAiResult"></div>`;
+
+            } catch {
+                container.innerHTML = `<div class="pg-ai-no-pets" style="color:#dc2626">
+            Помилка завантаження. Спробуйте пізніше.</div>`;
+            }
+        }
+        async function pgAiRequest(petIdx) {
+            const pet = window._pgPets[petIdx];
+            const petId = pet.petID;
+            const petName = pet.name;
+
+            const resultEl = document.getElementById('pgAiResult');
+            document.querySelectorAll('.pg-ai-pet-card').forEach(c => c.classList.remove('active'));
+            document.getElementById(`ai-pet-${petId}`)?.classList.add('active');
+
+            if (pgAiCache[petId]) { renderAiResult(petName, pgAiCache[petId]); return; }
+
+            resultEl.innerHTML = `<div class="pg-ai-loading">
+        <i class="bi bi-arrow-repeat" style="animation:spin .8s linear infinite"></i>
+        Готуємо рекомендацію для ${esc(petName)}...</div>`;
+
+            try {
+                const resp = await fetch('/Chat/ProductRecommendation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        petID: petId,
+                        productName: PG_PRODUCT.name,
+                        technicalDescription: PG_PRODUCT.technicalDescription
+                    })
+                });
+                const json = await resp.json();
+                if (json.success) {
+                    pgAiCache[petId] = json.text;
+                    renderAiResult(petName, json.text);
+                } else {
+                    resultEl.innerHTML = `<div class="pg-ai-no-pets" style="color:#dc2626">
+                Помилка: ${esc(json.error || 'Невідома помилка')}</div>`;
+                }
+            } catch {
+                resultEl.innerHTML = `<div class="pg-ai-no-pets" style="color:#dc2626">
+            Помилка мережі.</div>`;
+            }
+        }
+
+        function renderAiResult(petName, text) {
+            document.getElementById('pgAiResult').innerHTML = `
+            <div class="pg-ai-result">
+                <div class="pg-ai-result-name"><i class="bi bi-stars"></i> Рекомендація для ${esc(petName)}</div>
+                <div>${esc(text.trim()).replace(/\n/g, '<br>')}</div>
+            </div>`;
+        }
+
+function pgAddToCart() {
+    const v   = PG_PRODUCT.variants[pgCurrentVI];
+    const qty = parseInt(document.getElementById('pgQtyInput').value) || 1;
+    if ((v.stockQuantity??0) === 0) return;
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem('toxic-cart')||'[]'); } catch {}
+    const idx = cart.findIndex(i => i.variantID === v.variantID);
+    if (idx >= 0) cart[idx].qty += qty;
+    else cart.push({ productID: PG_PRODUCT.productID, variantID: v.variantID, qty });
+    localStorage.setItem('toxic-cart', JSON.stringify(cart));
+    window.ToxicCart?.updateBadge();
+    const btn = document.getElementById('pgCartBtn');
+    btn.innerHTML = '<i class="bi bi-check-lg"></i> Додано!';
+    btn.style.background = '#16a34a';
+    setTimeout(() => { btn.innerHTML='<i class="bi bi-cart-plus"></i> В кошик'; btn.style.background=''; }, 1400);
+}
+
+function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtPrice(p) {
+    if (p==null) return '—';
+    return Number(p).toLocaleString('uk-UA',{minimumFractionDigits:0,maximumFractionDigits:2});
+}
+    </script>
+}

@@ -1,0 +1,472 @@
+﻿/* ================================================================
+   chat-widget.css  —  ToXic shop  |  AI чат-помічник
+================================================================ */
+
+/* ── Кнопка відкриття ── */
+.cw-toggle {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    left: auto;
+    z-index: 500;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.25);
+    transition: transform .2s, box-shadow .2s;
+}
+
+    .cw-toggle:hover {
+        transform: scale(1.08);
+        box-shadow: 0 6px 28px rgba(0,0,0,.3);
+    }
+
+[data-theme="dark"] .cw-toggle {
+    box-shadow: 0 4px 20px rgba(0,0,0,.5);
+}
+
+.cw-toggle-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--sh-bg);
+}
+
+/* ── Вікно чату ── */
+.cw-window {
+    position: fixed;
+    bottom: 92px;
+    right: 24px;
+    left: auto;
+    z-index: 500;
+    width: 380px;
+    max-height: 560px;
+    background: var(--sh-bg);
+    border: 1px solid var(--sh-border);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 40px rgba(0,0,0,.18);
+    overflow: hidden;
+    transition: opacity .25s, transform .25s;
+}
+
+    .cw-window.cw-hidden {
+        opacity: 0;
+        transform: translateY(12px) scale(.97);
+        pointer-events: none;
+    }
+
+[data-theme="dark"] .cw-window {
+    box-shadow: 0 8px 40px rgba(0,0,0,.5);
+}
+
+@media (max-width: 480px) {
+    .cw-window {
+        left: 8px;
+        right: 8px;
+        bottom: 80px;
+        width: auto;
+        max-height: 70vh;
+        border-radius: 16px;
+    }
+}
+
+/* ── Шапка ── */
+.cw-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sh-border);
+    background: var(--sh-nav-bg);
+    flex-shrink: 0;
+}
+
+.cw-header-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sh-accent), color-mix(in srgb, var(--sh-accent) 60%, #000));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.cw-header-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cw-header-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sh-text);
+    line-height: 1.2;
+}
+
+.cw-header-status {
+    font-size: 11px;
+    color: var(--sh-accent);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cw-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sh-accent);
+    animation: cw-pulse 2s infinite;
+}
+
+@keyframes cw-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .4;
+    }
+}
+
+.cw-header-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.cw-header-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: none;
+    color: var(--sh-text-muted);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, color .15s;
+}
+
+    .cw-header-btn:hover {
+        background: var(--sh-icon-bg);
+        color: var(--sh-text);
+    }
+
+/* ── Повідомлення ── */
+.cw-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+}
+
+    .cw-messages::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .cw-messages::-webkit-scrollbar-thumb {
+        background: var(--sh-border);
+        border-radius: 4px;
+    }
+
+/* Повідомлення AI */
+.cw-msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    max-width: 90%;
+}
+
+.cw-msg--ai {
+    align-self: flex-start;
+}
+
+.cw-msg--user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.cw-msg-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sh-accent), color-mix(in srgb, var(--sh-accent) 60%, #000));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.cw-msg-bubble {
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--sh-text);
+    max-width: 100%;
+    word-break: break-word;
+}
+
+.cw-msg--ai .cw-msg-bubble {
+    background: var(--sh-nav-bg);
+    border: 1px solid var(--sh-border);
+    border-bottom-left-radius: 4px;
+}
+
+.cw-msg--user .cw-msg-bubble {
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    border-bottom-right-radius: 4px;
+}
+
+/* Typing indicator */
+.cw-typing {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 13px;
+    background: var(--sh-nav-bg);
+    border: 1px solid var(--sh-border);
+    border-radius: 14px;
+    border-bottom-left-radius: 4px;
+    width: fit-content;
+}
+
+    .cw-typing span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--sh-text-muted);
+        animation: cw-bounce .8s infinite;
+    }
+
+        .cw-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .cw-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+@keyframes cw-bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+/* ── Картки товарів в чаті ── */
+.cw-products {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.cw-product-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--sh-bg);
+    border: 1px solid var(--sh-border);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: border-color .15s;
+    cursor: pointer;
+}
+
+    .cw-product-card:hover {
+        border-color: var(--sh-accent);
+    }
+
+.cw-product-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--sh-icon-bg);
+    flex-shrink: 0;
+}
+
+.cw-product-img--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--sh-text-muted);
+}
+
+.cw-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cw-product-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sh-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cw-product-meta {
+    font-size: 11px;
+    color: var(--sh-text-muted);
+    margin-top: 1px;
+}
+
+.cw-product-right {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.cw-product-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sh-accent);
+}
+
+.cw-product-cart-btn {
+    margin-top: 3px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity .15s;
+}
+
+    .cw-product-cart-btn:hover {
+        opacity: .85;
+    }
+
+    .cw-product-cart-btn:disabled {
+        background: var(--sh-icon-bg);
+        color: var(--sh-text-muted);
+        cursor: default;
+    }
+
+/* ── Інпут ── */
+.cw-footer {
+    padding: 12px;
+    border-top: 1px solid var(--sh-border);
+    background: var(--sh-nav-bg);
+    flex-shrink: 0;
+}
+
+.cw-input-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.cw-input {
+    flex: 1;
+    background: var(--sh-bg);
+    border: 1.5px solid var(--sh-border);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--sh-text);
+    resize: none;
+    outline: none;
+    font-family: inherit;
+    line-height: 1.5;
+    max-height: 100px;
+    overflow-y: auto;
+    transition: border-color .2s;
+}
+
+    .cw-input:focus {
+        border-color: var(--sh-accent);
+    }
+
+.cw-send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: none;
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity .15s;
+}
+
+    .cw-send-btn:hover {
+        opacity: .88;
+    }
+
+    .cw-send-btn:disabled {
+        opacity: .4;
+        cursor: default;
+    }
+
+/* ── Welcome підказки ── */
+.cw-suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.cw-suggestion {
+    padding: 7px 12px;
+    border: 1px solid var(--sh-border);
+    border-radius: 20px;
+    background: var(--sh-bg);
+    color: var(--sh-text);
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, color .15s;
+    width: fit-content;
+}
+
+    .cw-suggestion:hover {
+        border-color: var(--sh-accent);
+        color: var(--sh-accent);
+    }

@@ -1,0 +1,300 @@
+﻿/* ================================================================
+   product-card.css  —  ToXic shop
+================================================================ */
+
+/* ── Секція ── */
+.products-section {
+    margin: 32px auto;
+}
+
+.products-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border: 1px solid var(--sh-border);
+    border-radius: 10px;
+    background: var(--sh-nav-bg);
+}
+
+.products-section-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--sh-text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .products-section-title::before {
+        content: '';
+        display: block;
+        width: 4px;
+        height: 1.2em;
+        border-radius: 2px;
+        background: var(--sh-accent);
+        flex-shrink: 0;
+    }
+
+.products-section-all {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sh-accent);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+    .products-section-all:hover {
+        opacity: .8;
+        color: var(--sh-accent);
+    }
+
+/* ── Карусель ── */
+.products-carousel {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    align-items: stretch;
+    padding: 4px 2px;
+}
+
+    .products-carousel::-webkit-scrollbar {
+        display: none;
+    }
+
+/* ── Картка ── */
+.pc {
+    min-width: 210px;
+    max-width: 210px;
+    height: 100% !important;
+    scroll-snap-align: start;
+    flex-shrink: 0;
+    transition: box-shadow .2s, transform .2s;
+    background: var(--sh-nav-bg) !important;
+    border-color: var(--sh-border) !important;
+    color: var(--sh-text) !important;
+    display: flex;
+    flex-direction: column;
+}
+
+    .pc .card-body {
+        flex: 1;
+    }
+
+    .pc:hover {
+        box-shadow: 0 4px 20px rgba(0,0,0,.12);
+        transform: translateY(-2px);
+    }
+
+[data-theme="dark"] .pc:hover {
+    box-shadow: 0 4px 24px rgba(0,0,0,.5);
+}
+
+/* ── Фото ── */
+.pc-img-wrap {
+    height: 200px;
+    background: var(--sh-icon-bg);
+}
+
+.pc-img-track {
+    height: 100%;
+}
+
+.pc-img-slide {
+    min-width: 100%;
+    height: 100%;
+}
+
+/* ── Бейдж ── */
+.pc-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 11px;
+    z-index: 1;
+}
+
+/* ── Назва ── */
+.pc-name {
+    font-size: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--sh-text);
+}
+
+/* ── Ціна ── */
+.pc-price {
+    color: var(--sh-accent);
+}
+
+.pc-price-old {
+    font-size: 12px;
+}
+
+/* ── Кнопка кошика ── */
+.pc-cart-btn {
+    background: var(--sh-accent) !important;
+    color: var(--sh-login-color) !important;
+    border: none !important;
+}
+
+    .pc-cart-btn:hover {
+        opacity: .88;
+    }
+
+    .pc-cart-btn:disabled {
+        background: var(--sh-icon-bg) !important;
+        color: var(--sh-text-muted) !important;
+        cursor: not-allowed;
+    }
+
+/* ── Swatches (color / photo) ── */
+.pc-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color .15s, opacity .15s;
+    outline: 2px solid transparent;
+}
+
+    .pc-swatch.active {
+        outline-color: var(--sh-accent);
+        outline-offset: 2px;
+    }
+
+    .pc-swatch.pc-disabled {
+        opacity: .35;
+        cursor: pointer;
+        position: relative;
+    }
+        /* Перекреслення для недоступного кольору */
+        .pc-swatch.pc-disabled::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient( 45deg, rgba(0,0,0,.25) 0px, rgba(0,0,0,.25) 1px, transparent 1px, transparent 4px );
+            border-radius: 50%;
+        }
+
+.pc-swatch-photo {
+    overflow: hidden;
+    background: var(--sh-icon-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ── Pills (text) ── */
+.pc-pill {
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--sh-border) !important;
+    background: var(--sh-bg) !important;
+    color: var(--sh-text) !important;
+    border-radius: 6px !important;
+    transition: border-color .15s, background .15s;
+    line-height: 1.4;
+}
+
+    .pc-pill.active {
+        border-color: var(--sh-accent) !important;
+        color: var(--sh-accent) !important;
+        background: var(--sh-nav-hover-bg) !important;
+    }
+
+    .pc-pill.pc-disabled {
+        opacity: .4;
+        cursor: pointer;
+        text-decoration: line-through;
+        pointer-events: auto;
+    }
+
+/* ── Скелетон ── */
+.pc-skeleton {
+    min-width: 210px;
+    max-width: 210px;
+    flex-shrink: 0;
+    border-color: var(--sh-border) !important;
+    background: var(--sh-nav-bg) !important;
+}
+
+    .pc-skeleton .placeholder {
+        background-color: var(--sh-border) !important;
+        opacity: 1 !important;
+    }
+
+/* ── Промо-банер ── */
+.promo-banner {
+    border-radius: 14px;
+    overflow: hidden;
+    height: 130px;
+    margin: 8px 0 32px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    text-decoration: none;
+    transition: opacity .15s;
+}
+
+    .promo-banner:hover {
+        opacity: .92;
+    }
+
+.promo-banner-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+}
+
+.promo-banner-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,.75);
+    margin: 4px 0 0;
+}
+
+.promo-banner-accent {
+    font-size: 44px;
+    font-weight: 900;
+    color: var(--sh-accent);
+    margin-left: auto;
+    text-shadow: 0 0 30px rgba(163,230,53,.35);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .pc, .pc-skeleton {
+        min-width: 175px;
+        max-width: 175px;
+    }
+
+    .pc-img-wrap {
+        height: 165px;
+    }
+
+    .promo-banner {
+        padding: 0 24px;
+        height: 110px;
+    }
+
+    .promo-banner-title {
+        font-size: 18px;
+    }
+
+    .promo-banner-accent {
+        font-size: 32px;
+    }
+}

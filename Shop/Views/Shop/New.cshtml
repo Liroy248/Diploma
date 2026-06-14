@@ -1,0 +1,125 @@
+﻿@{
+    ViewData["Title"] = "Новинки";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/css/product-card.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+}
+
+<div class="catalog-page">
+
+    <div class="catalog-banner catalog-banner--new mb-4">
+        <div class="catalog-banner-text">
+            <h1 class="catalog-banner-title">Новинки</h1>
+            <p class="catalog-banner-sub">Найсвіжіші товари для ваших улюбленців</p>
+        </div>
+        <div class="catalog-banner-accent">NEW</div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+        <span class="text-muted small flex-grow-1" id="catalogTotal"></span>
+        <select class="form-select form-select-sm w-auto" id="catalogSort" onchange="onSortChange()"
+                style="background:var(--sh-nav-bg);border-color:var(--sh-border);color:var(--sh-text)">
+            <option value="new">Новинки</option>
+            <option value="price_asc">Ціна ↑</option>
+            <option value="price_desc">Ціна ↓</option>
+            <option value="name_asc">Назва А-Я</option>
+        </select>
+    </div>
+
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-3 catalog-grid" id="catalogGrid">
+        @for (int i = 0; i < 10; i++)
+        {
+            <div class="col">
+                <div class="pc-skeleton card border overflow-hidden h-100"
+                     style="background:var(--sh-nav-bg)!important;border-color:var(--sh-border)!important">
+                    <div class="placeholder-glow"><span class="placeholder w-100 d-block" style="height:180px"></span></div>
+                    <div class="card-body d-flex flex-column gap-2 p-3">
+                        <span class="placeholder col-10 rounded"></span>
+                        <span class="placeholder col-7 rounded"></span>
+                        <span class="placeholder col-5 rounded" style="height:20px"></span>
+                        <span class="placeholder w-100 rounded" style="height:32px"></span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="d-flex justify-content-center mt-4" id="loadMoreWrap" style="display:none!important">
+        <button class="btn btn-outline-secondary px-4" id="loadMoreBtn" onclick="loadMore()">
+            Завантажити ще
+        </button>
+    </div>
+
+    <div class="d-flex justify-content-center gap-1 flex-wrap mt-3" id="catalogPagination"></div>
+
+</div>
+
+@section scripts {
+    <script src="~/js/product-card.js" asp-append-version="true"></script>
+    <script>
+        let newPage = 1;
+        let allProducts = [];
+
+        document.addEventListener('DOMContentLoaded', () => loadProducts());
+
+        async function loadProducts() {
+            try {
+                const resp = await fetch('/Shop/GetNewProducts');
+                allProducts = await resp.json();
+                document.getElementById('catalogTotal').textContent = `${allProducts.length} новинок`;
+
+                if (!allProducts.length) {
+                    document.getElementById('catalogGrid').innerHTML = `
+                <div class="catalog-empty">
+                    <i class="bi bi-stars"></i>
+                    <div class="catalog-empty-title">Новинок поки немає</div>
+                </div>`;
+                    return;
+                }
+                renderPage(1, false);
+            } catch { }
+        }
+
+        function renderPage(page, append) {
+            const pageSize = 25;
+            const chunk = allProducts.slice((page - 1) * pageSize, page * pageSize);
+            const grid = document.getElementById('catalogGrid');
+            const wrap = p => `<div class="col">${ProductCard.build(p)}</div>`;
+
+            if (append) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = chunk.map(wrap).join('');
+                while (tmp.firstChild) grid.appendChild(tmp.firstChild);
+            } else {
+                grid.innerHTML = chunk.map(wrap).join('');
+            }
+
+            const lmw = document.getElementById('loadMoreWrap');
+            lmw.style.display = page * pageSize < allProducts.length ? 'flex' : 'none';
+            const btn = document.getElementById('loadMoreBtn'); if (btn) btn.disabled = false;
+        }
+
+        function loadMore() {
+            document.getElementById('loadMoreBtn').disabled = true;
+            newPage++;
+            renderPage(newPage, true);
+        }
+
+        function onSortChange() {
+            const sort = document.getElementById('catalogSort').value;
+            allProducts.sort((a, b) => {
+                const pa = a.variants?.[0]?.price ?? 0;
+                const pb = b.variants?.[0]?.price ?? 0;
+                if (sort === 'price_asc') return pa - pb;
+                if (sort === 'price_desc') return pb - pa;
+                if (sort === 'name_asc') return a.name.localeCompare(b.name);
+                return 0;
+            });
+            newPage = 1;
+            renderPage(1, false);
+        }
+    </script>
+}

@@ -1,0 +1,155 @@
+﻿<link rel="stylesheet" href="~/css/site-bunners.css" />
+
+<section class="banner-section mb-4" id="bannerSection" aria-label="Рекламні банери">
+    <div class="banner-track-wrapper position-relative w-100 overflow-hidden rounded-3 border">
+        <div class="banner-track position-relative w-100 h-100" id="bannerTrack"></div>
+
+        <div class="banner-dots d-flex gap-1" id="bannerDots" aria-hidden="true"></div>
+
+        <button type="button" class="banner-nav banner-nav--prev d-none d-md-flex" id="bannerPrev" aria-label="Попередній банер">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <button type="button" class="banner-nav banner-nav--next d-none d-md-flex" id="bannerNext" aria-label="Наступний банер">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+    </div>
+</section>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var AUTOPLAY_MS = 4500;
+            var track = document.getElementById('bannerTrack');
+            var dots = document.getElementById('bannerDots');
+            var btnPrev = document.getElementById('bannerPrev');
+            var btnNext = document.getElementById('bannerNext');
+
+            var slides = [];
+            var current = 0;
+            var timer = null;
+            var startX = 0;
+
+            fetch('/Shop/GetBanners')
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data || data.length === 0) {
+                        document.getElementById('bannerSection').style.display = 'none';
+                        return;
+                    }
+                    slides = data;
+                    render();
+                    startAutoplay();
+                })
+                .catch(function () {
+                    document.getElementById('bannerSection').style.display = 'none';
+                });
+
+            function render() {
+                track.innerHTML = '';
+                dots.innerHTML = '';
+
+                slides.forEach(function (b, i) {
+                    var slide = document.createElement('div');
+                    slide.className = 'banner-slide px-md-5 px-3' + (i === 0 ? ' is-active' : '');
+                    slide.setAttribute('role', 'group');
+                    slide.setAttribute('aria-label', 'Банер ' + (i + 1) + ' з ' + slides.length);
+
+                    var hasImage = b.imageUrl
+                        && b.imageUrl !== '/banners/'
+                        && b.imageUrl !== '/banners/null'
+                        && b.imageUrl !== '/banners/undefined';
+
+                    if (hasImage) {
+                        slide.innerHTML =
+                            '<div class="banner-img-wrap">' +
+                            '<img src="' + esc(b.imageUrl) + '" alt="' + esc(b.title || '') + '" loading="lazy">' +
+                            '<div class="banner-img-overlay"></div>' +
+                            '</div>' +
+                            buildContent(b);
+                    } else {
+                        slide.classList.add('banner-slide--text');
+                        slide.innerHTML = buildContent(b);
+                    }
+
+                    track.appendChild(slide);
+
+                    var dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'banner-dot' + (i === 0 ? ' is-active' : '');
+                    dot.setAttribute('aria-label', 'Перейти до банеру ' + (i + 1));
+                    dot.addEventListener('click', (function (idx) {
+                        return function () { resetAutoplay(); goTo(idx); };
+                    })(i));
+                    dots.appendChild(dot);
+                });
+
+                track.addEventListener('touchstart', function (e) {
+                    startX = e.changedTouches[0].clientX;
+                }, { passive: true });
+                track.addEventListener('touchend', function (e) {
+                    var diff = startX - e.changedTouches[0].clientX;
+                    if (Math.abs(diff) > 40) { resetAutoplay(); diff > 0 ? next() : prev(); }
+                }, { passive: true });
+            }
+
+            function buildContent(b) {
+                var title = b.title
+                    ? '<p class="banner-title fw-bold fs-5 mb-1">' + esc(b.title) + '</p>'
+                    : '';
+                var sub = b.subtitle
+                    ? '<p class="banner-sub small mb-0">' + esc(b.subtitle) + '</p>'
+                    : '';
+                var cta = b.linkUrl
+                    ? '<div class="row justify-content-end mt-1">' +
+                    '<a href="' + esc(b.linkUrl) + '" class="banner-cta btn btn-light btn-sm rounded-pill fw-bold d-inline-flex align-items-center gap-1" style="width:fit-content">' +
+                    '<span class="d-none d-sm-inline">Переглянути каталог</span>' +
+                    '<i class="bi bi-arrow-right"></i>' +
+                    '</a>' +
+                    '</div>'
+                    : '';
+
+                return '<div class="d-flex flex-column justify-content-center w-100 h-100 px-2 py-3 position-relative" style="z-index:2">' +
+                    '<div>' + title + sub + '</div>' +
+                    cta +
+                    '</div>';
+            }
+
+            function goTo(index) {
+                var all = track.querySelectorAll('.banner-slide');
+                var allDots = dots.querySelectorAll('.banner-dot');
+                all[current].classList.remove('is-active');
+                allDots[current].classList.remove('is-active');
+                current = (index + slides.length) % slides.length;
+                all[current].classList.add('is-active');
+                allDots[current].classList.add('is-active');
+            }
+
+            function next() { goTo(current + 1); }
+            function prev() { goTo(current - 1); }
+
+            if (btnPrev) btnPrev.addEventListener('click', function () { resetAutoplay(); prev(); });
+            if (btnNext) btnNext.addEventListener('click', function () { resetAutoplay(); next(); });
+
+            function startAutoplay() {
+                if (slides.length <= 1) return;
+                timer = setInterval(next, AUTOPLAY_MS);
+            }
+            function resetAutoplay() {
+                clearInterval(timer);
+                startAutoplay();
+            }
+
+            document.addEventListener('visibilitychange', function () {
+                document.hidden ? clearInterval(timer) : startAutoplay();
+            });
+
+            function esc(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+        })();
+    </script>

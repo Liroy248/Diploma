@@ -1,0 +1,325 @@
+﻿/* ================================================================
+   catalog.css  —  ToXic shop
+   Тільки те що Bootstrap не вміє — решта через Bootstrap класи
+================================================================ */
+
+/* ── Сторінка ── */
+.catalog-page {
+    max-width: 1400px;
+    margin: 24px auto;
+    padding: 0 24px;
+}
+
+@media (max-width: 576px) {
+    .catalog-page {
+        padding: 0 12px;
+    }
+}
+
+/* ── Сайдбар: sticky + ховати на мобільному ── */
+.catalog-sidebar {
+    position: sticky;
+    top: 80px;
+}
+
+@media (max-width: 900px) {
+    .catalog-sidebar {
+        display: none;
+    }
+
+        .catalog-sidebar.mobile-open {
+            display: block;
+        }
+}
+
+/* ── Фільтр-чекбокс (кастомний вигляд) ── */
+.filter-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--sh-text);
+    margin: 0;
+}
+
+    .filter-option input[type="checkbox"] {
+        display: none;
+    }
+
+.filter-checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--sh-border);
+    border-radius: 5px;
+    background: var(--sh-bg);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, border-color .15s;
+}
+
+.filter-option input:checked + .filter-checkbox {
+    background: var(--sh-accent);
+    border-color: var(--sh-accent);
+}
+
+    .filter-option input:checked + .filter-checkbox::after {
+        content: '';
+        width: 4px;
+        height: 8px;
+        border: 2px solid var(--sh-login-color);
+        border-top: none;
+        border-left: none;
+        transform: rotate(45deg) translateY(-1px);
+        display: block;
+    }
+
+.filter-color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,.15);
+}
+
+.filter-count {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--sh-text-muted);
+}
+
+/* ── Карточки фільтру (Bootstrap card + theme vars) ── */
+.filter-card {
+    background: var(--sh-nav-bg) !important;
+    border-color: var(--sh-border) !important;
+    color: var(--sh-text);
+}
+
+    .filter-card .card-header {
+        background: var(--sh-nav-bg);
+        border-color: var(--sh-border);
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--sh-text);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+    }
+
+        .filter-card .card-header i {
+            transition: transform .2s;
+        }
+
+        .filter-card .card-header.collapsed i {
+            transform: rotate(-90deg);
+        }
+
+    .filter-card .card-body {
+        padding: 8px 14px 12px;
+    }
+
+/* ── Поля ціни ── */
+.price-input {
+    background: var(--sh-bg);
+    border: 1.5px solid var(--sh-border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--sh-text);
+    outline: none;
+    width: 100%;
+    transition: border-color .2s;
+}
+
+    .price-input:focus {
+        border-color: var(--sh-accent);
+    }
+
+/* ── Сітка товарів: перебиваємо ширину карточки ── */
+.catalog-grid .pc,
+.catalog-grid .pc-skeleton {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100%;
+}
+
+/* ── Пагінація — active стан ── */
+.catalog-page-btn.active {
+    background: var(--sh-accent) !important;
+    border-color: var(--sh-accent) !important;
+    color: var(--sh-login-color) !important;
+    pointer-events: none;
+}
+
+/* ── Фільтр-бейдж на кнопці ── */
+.filter-badge {
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ── Банер акцій / новинок ── */
+.catalog-banner {
+    border-radius: 14px;
+    padding: 32px 40px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.catalog-banner--sales {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 50%, #b91c1c 100%);
+}
+
+.catalog-banner--new {
+    background: linear-gradient(135deg, #1e3a5f 0%, #1d4ed8 50%, #2563eb 100%);
+}
+
+.catalog-banner-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 6px;
+}
+
+.catalog-banner-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,.8);
+    margin: 0;
+}
+
+.catalog-banner-accent {
+    font-size: 56px;
+    font-weight: 900;
+    color: rgba(255,255,255,.2);
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+@media (max-width: 576px) {
+    .catalog-banner {
+        padding: 20px;
+    }
+
+    .catalog-banner-title {
+        font-size: 20px;
+    }
+
+    .catalog-banner-accent {
+        font-size: 36px;
+    }
+}
+
+/* ── Мобільний drawer фільтрів ── */
+.filter-drawer-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 200;
+}
+
+    .filter-drawer-overlay.open {
+        display: block;
+    }
+
+[data-theme="dark"] .filter-drawer-overlay {
+    background: rgba(0,0,0,.75);
+}
+
+.filter-drawer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--sh-bg);
+    border-top: 1px solid var(--sh-border);
+    border-radius: 18px 18px 0 0;
+    z-index: 201;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform .35s cubic-bezier(.4,0,.2,1);
+}
+
+    .filter-drawer.open {
+        transform: translateY(0);
+    }
+
+.filter-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--sh-border);
+    flex-shrink: 0;
+}
+
+.filter-drawer-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--sh-text);
+}
+
+.filter-drawer-close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    color: var(--sh-text-muted);
+    cursor: pointer;
+}
+
+.filter-drawer-body {
+    overflow-y: auto;
+    flex: 1;
+    padding: 16px 20px;
+}
+
+.filter-drawer-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--sh-border);
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* ── Порожній стан ── */
+.catalog-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 64px 24px;
+    text-align: center;
+    color: var(--sh-text-muted);
+    grid-column: 1 / -1;
+}
+
+    .catalog-empty i {
+        font-size: 48px;
+        opacity: .3;
+    }
+
+.catalog-empty-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--sh-text);
+}
+
+/* ── Категорії пошуку ── */
+.search-cat-btn.active {
+    background: var(--sh-accent) !important;
+    border-color: var(--sh-accent) !important;
+    color: var(--sh-login-color) !important;
+}

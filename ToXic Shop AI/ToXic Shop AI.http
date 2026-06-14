@@ -1,0 +1,6 @@
+@ToXic_Shop_AI_HostAddress = http://localhost:5093
+
+GET {{ToXic_Shop_AI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

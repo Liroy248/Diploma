@@ -1,0 +1,116 @@
+﻿@model Shop.Data.Models.Order
+@{
+    ViewData["Title"] = "Замовлення оформлено";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/css/checkout.css" asp-append-version="true" />
+}
+
+<div class="checkout-page">
+    <div class="success-wrap">
+
+        <div class="success-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+
+        <h1 class="success-title">Дякуємо за замовлення!</h1>
+        <div class="success-number">
+            Номер замовлення: <strong>@Model.OrderNumber</strong>
+        </div>
+        <div class="success-sub">
+            @if (!string.IsNullOrEmpty(Model.Email))
+            {
+                <span>Підтвердження надіслано на <strong>@Model.Email</strong></span>
+            }
+            else
+            {
+                <span>Менеджер зв'яжеться з вами найближчим часом</span>
+            }
+        </div>
+
+        <div class="co-card success-details">
+            <div class="success-details-grid">
+                <div>
+                    <div class="success-detail-label">Отримувач</div>
+                    <div class="success-detail-val">
+                        @Model.LastName @Model.FirstName @Model.MiddleName
+                    </div>
+                </div>
+                <div>
+                    <div class="success-detail-label">Телефон</div>
+                    <div class="success-detail-val">@Model.Phone</div>
+                </div>
+                <div>
+                    <div class="success-detail-label">Доставка</div>
+                    <div class="success-detail-val">
+                        @(Model.DeliveryType == "nova_poshta" ? "Нова Пошта" : "Укрпошта") —
+                        @(Model.DeliveryMethod == "warehouse" ? "відділення" : "адресна"),
+                        @Model.DeliveryCity, @Model.DeliveryAddress
+                    </div>
+                </div>
+                <div>
+                    <div class="success-detail-label">Оплата</div>
+                    <div class="success-detail-val">
+                        @switch (Model.PaymentMethod)
+                        {
+                            case "cash_on_delivery":
+                                <text>При отриманні</text>
+                                break;
+                            case "cod":
+                                <text>Накладений платіж</text>
+                                break;
+                            case "liqpay":
+                                <text>LiqPay</text>
+                                break;
+                            default:
+                                @Model.PaymentMethod
+                                break;
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="co-divider mt-3"></div>
+            @foreach (var item in Model.OrderItems)
+            {
+                <div class="success-item">
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img class="co-item-img" src="@item.ImageUrl" alt="@item.ProductName">
+                    }
+                    else
+                    {
+                        <div class="co-item-img co-item-img--empty"><i class="bi bi-image"></i></div>
+                    }
+                    <div class="co-item-info">
+                        <div class="co-item-name">@item.ProductName</div>
+                        <div class="co-item-meta">@item.SKU @(string.IsNullOrEmpty(item.AttributesDesc) ? "" : $"· {item.AttributesDesc}")</div>
+                        <div class="co-item-meta">@item.Qty шт.</div>
+                    </div>
+                    <div class="co-item-price">@item.LineTotal.ToString("N0") ₴</div>
+                </div>
+            }
+
+            <div class="co-divider"></div>
+            <div class="co-summary-row co-summary-row--total">
+                <span>Разом</span>
+                <span>@Model.Total.ToString("N0") ₴</span>
+            </div>
+        </div>
+
+        <div class="success-actions">
+            <a href="/" class="co-submit-btn" style="text-decoration:none;display:inline-flex">
+                <i class="bi bi-house me-2"></i> На головну
+            </a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a href="/Account/Orders" class="co-btn-secondary">
+                    Мої замовлення
+                </a>
+            }
+        </div>
+
+    </div>
+</div>

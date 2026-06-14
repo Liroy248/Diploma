@@ -1,0 +1,213 @@
+﻿/* ================================================================
+   site-footer.css — ToXic Shop
+   Всі кольори через CSS-змінні з site-header.css
+================================================================ */
+
+.site-footer {
+    background: var(--sh-nav-bg);
+    border-top: 1px solid var(--sh-border);
+    margin-top: 48px;
+}
+
+/* ── Основна сітка ── */
+.sf-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 48px 24px 40px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.4fr;
+    gap: 40px;
+}
+
+@media (max-width: 1024px) {
+    .sf-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+    }
+
+    .sf-col--brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 575px) {
+    .sf-inner {
+        grid-template-columns: 1fr;
+        padding: 32px 16px 24px;
+        gap: 28px;
+    }
+
+    .sf-col--brand {
+        grid-column: auto;
+    }
+}
+
+/* ── Логотип ── */
+.sf-logo {
+    display: inline-block;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--sh-accent);
+    text-decoration: none;
+    line-height: 1;
+    margin-bottom: 12px;
+}
+
+    .sf-logo span:first-child {
+        color: var(--sh-accent);
+    }
+
+.sf-logo-plain {
+    color: var(--sh-text);
+    font-weight: 400;
+}
+
+.sf-logo:hover {
+    opacity: .85;
+}
+
+/* ── Опис ── */
+.sf-desc {
+    font-size: 13px;
+    color: var(--sh-text-muted);
+    line-height: 1.6;
+    margin: 0 0 20px;
+    max-width: 280px;
+}
+
+/* ── Соцмережі ── */
+.sf-socials {
+    display: flex;
+    gap: 8px;
+}
+
+.sf-social-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--sh-icon-bg);
+    color: var(--sh-icon-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    text-decoration: none;
+    transition: background .15s, color .15s, transform .15s;
+}
+
+    .sf-social-btn:hover {
+        background: var(--sh-accent);
+        color: var(--sh-login-color);
+        transform: translateY(-2px);
+    }
+
+/* ── Заголовок колонки ── */
+.sf-col-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sh-text-muted);
+    margin-bottom: 16px;
+}
+
+/* ── Навігація ── */
+.sf-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sf-nav-link {
+    font-size: 13px;
+    color: var(--sh-text);
+    text-decoration: none;
+    opacity: 0.8;
+    transition: color .15s, opacity .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .sf-nav-link:hover {
+        color: var(--sh-accent);
+        opacity: 1;
+    }
+
+/* ── Контакти ── */
+.sf-contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sf-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--sh-text);
+    text-decoration: none;
+    opacity: 0.85;
+    transition: color .15s, opacity .15s;
+    line-height: 1.4;
+}
+
+a.sf-contact-item:hover {
+    color: var(--sh-accent);
+    opacity: 1;
+}
+
+.sf-contact-item .bi {
+    font-size: 15px;
+    color: var(--sh-accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* ── Копірайт ── */
+.sf-bottom {
+    border-top: 1px solid var(--sh-border);
+}
+
+.sf-bottom-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 575px) {
+    .sf-bottom-inner {
+        padding: 14px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}
+
+.sf-copyright {
+    font-size: 12px;
+    color: var(--sh-text-muted);
+}
+
+.sf-bottom-links {
+    display: flex;
+    gap: 16px;
+}
+
+.sf-bottom-link {
+    font-size: 12px;
+    color: var(--sh-text-muted);
+    text-decoration: none;
+    transition: color .15s;
+}
+
+.sf-bottom-link:hover {
+    color: var(--sh-accent);
+}

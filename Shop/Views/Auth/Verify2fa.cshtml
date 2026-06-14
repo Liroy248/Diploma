@@ -1,0 +1,85 @@
+﻿@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Підтвердження входу";
+    ViewData["Subtitle"] = "Введіть код підтвердження";
+
+    var channel = ViewBag.Channel as string ?? "sms";
+    var stubCode = ViewBag.StubCode as string;
+}
+
+<div class="auth-card text-center">
+
+    <div class="code-icon">
+        @if (channel == "telegram")
+        {
+            <i class="bi bi-telegram"></i>
+        }
+        else
+        {
+            <i class="bi bi-phone"></i>
+        }
+    </div>
+
+    <p class="small mb-3" style="color: var(--sh-text-muted);">
+        @if (channel == "telegram")
+        {
+            <text>Код надіслано у ваш Telegram</text>
+        }
+        else
+        {
+            <text>Код надіслано на ваш номер телефону по SMS</text>
+        }
+    </p>
+
+    @if (!string.IsNullOrEmpty(stubCode))
+    {
+        <div class="stub-box mb-3" onclick="fillCode('@stubCode')">
+            <div class="stub-label">
+                <i class="bi bi-bug-fill me-1"></i>DEV · SMS-заглушка · натисніть щоб вставити
+            </div>
+            <div class="stub-code">@stubCode</div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small text-start mb-3">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+            <span>@ViewBag.Error</span>
+        </div>
+    }
+
+    <form method="post" asp-action="Verify2Fa" asp-controller="Auth">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+        <input type="text"
+               class="form-control code-input mb-3"
+               name="code" id="codeInput"
+               maxlength="6" inputmode="numeric" pattern="[0-9]*"
+               autocomplete="one-time-code" autofocus
+               placeholder="——————" />
+
+        <button type="submit" class="btn btn-auth">Підтвердити</button>
+    </form>
+
+    <a href="/Auth/Login" class="d-block mt-3 small" style="color: var(--sh-text-muted);">
+        <i class="bi bi-arrow-left me-1"></i>Назад
+    </a>
+
+</div>
+
+@section Scripts {
+    <script>
+        function fillCode(code) {
+            var input = document.getElementById('codeInput');
+            input.value = code;
+            input.focus();
+            setTimeout(function () { input.closest('form').submit(); }, 400);
+        }
+        document.getElementById('codeInput').addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '');
+            if (this.value.length === 6) this.closest('form').submit();
+        });
+    </script>
+}

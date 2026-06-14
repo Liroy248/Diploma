@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Item \"C:\\\\Users\\\\D&D\\\\Documents\\\\Пояснювальна_записка_Зайцев_90p.docx\" | Select-Object Name, @{N='Size_KB';E={[math]::Round\\($_.Length/1KB,1\\)}}, LastWriteTime)",
+      "Bash(D\\\\AppData\\\\Local\\\\Temp\\\\docx_gen)",
+      "Bash(node diagrams_lavrenteva.js)",
+      "PowerShell($f = Get-Item \"C:\\\\Users\\\\D&D\\\\Documents\\\\Пояснювальна_записка_Лаврентьєва_90p.docx\"; \"{0} KB, {1} bytes\" -f [math]::Round\\($f.Length/1KB,1\\), $f.Length)",
+      "Bash(extract-text \"C:\\\\Users\\\\D&D\\\\Downloads\\\\Telegram Desktop\\\\Презентація_ВКР_Волощук_631пст.pptx\")",
+      "Read(//c/Users/D&D/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/8b5c17ba-85c6-448d-a8b1-1ee794071209/74498122-8a42-4f70-90db-3aa81e83abba/skills/pptx/**)",
+      "Bash(python scripts/thumbnail.py \"C:\\\\Users\\\\D&D\\\\Downloads\\\\Telegram Desktop\\\\Презентація_ВКР_Волощук_631пст.pptx\")",
+      "PowerShell($skill = \"C:\\\\Users\\\\D&D\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\8b5c17ba-85c6-448d-a8b1-1ee794071209\\\\74498122-8a42-4f70-90db-3aa81e83abba\\\\skills\\\\pptx\"; py \"$skill\\\\scripts\\\\office\\\\unpack.py\" \"C:\\\\Users\\\\D&D\\\\Downloads\\\\Telegram Desktop\\\\Презентація_ВКР_Волощук_631пст.pptx\" \"$skill\\\\unpacked_example\\\\\" 2>&1)",
+      "PowerShell(npm list -g pptxgenjs 2>&1)",
+      "PowerShell(node -e \"require\\('pptxgenjs'\\); console.log\\('OK'\\)\" 2>&1)",
+      "Bash(node pptx_zaitsev.js)",
+      "PowerShell($f = \"C:\\\\Users\\\\D&D\\\\Documents\\\\Презентація_Зайцев.pptx\"; [math]::Round\\(\\(Get-Item $f\\).Length / 1KB, 1\\))",
+      "Bash(node pptx_lavrenteva.js)",
+      "Bash(node gen.js)"
+    ]
+  }
+}

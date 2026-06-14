@@ -1,0 +1,367 @@
+﻿@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Реєстрація";
+    ViewData["Subtitle"] = "Створіть акаунт";
+}
+
+<div class="auth-card">
+
+    <div id="serverError" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small mb-3 d-none">
+        <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+        <span id="serverErrorText"></span>
+    </div>
+
+    <form id="registerForm" method="post" asp-action="Register" asp-controller="Auth">
+        @Html.AntiForgeryToken()
+
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">
+                    Ім'я <span class="text-danger">*</span>
+                </label>
+                <input type="text" class="form-control" name="firstName" id="firstName"
+                       placeholder="Іван" required />
+            </div>
+            <div class="col">
+                <label class="form-label">
+                    Прізвище
+                    <span class="fw-normal small" style="color:var(--sh-text-muted);">(необов'язково)</span>
+                </label>
+                <input type="text" class="form-control" name="lastName" placeholder="Іванов" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Номер телефону</label>
+            <div class="input-group">
+                <input type="text" class="form-control" id="phoneInput" name="phoneDisplay"
+                       placeholder="+380 XX XXX XXXX" />
+                <button type="button" class="btn btn-outline-secondary btn-send-code"
+                        id="sendPhoneBtn" onclick="sendCode('phone')" disabled>
+                    Надіслати код
+                </button>
+            </div>
+        
+            <input type="hidden" name="phone" id="phoneHidden" />
+
+            <div id="phoneCodeWrap" class="mt-2 d-none">
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control code-input-sm" id="phoneCode"
+                           maxlength="6" inputmode="numeric" placeholder="——————" />
+                    <button type="button" class="btn btn-outline-secondary btn-verify"
+                            onclick="verifyCode('phone')">
+                        <i class="bi bi-check-lg"></i>
+                    </button>
+                </div>
+                <div id="phoneCodeStatus" class="form-text mt-1"></div>
+                <button type="button" class="btn btn-link btn-resend p-0 mt-1 d-none small"
+                        id="phoneResendBtn" onclick="resendCode('phone')">
+                    Надіслати повторно <span id="phoneResendTimer"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <div class="input-group">
+                <input type="email" class="form-control" id="emailInput" name="emailDisplay"
+                       placeholder="example@mail.com" />
+                <button type="button" class="btn btn-outline-secondary btn-send-code"
+                        id="sendEmailBtn" onclick="sendCode('email')" disabled>
+                    Надіслати код
+                </button>
+            </div>
+            <input type="hidden" name="email" id="emailHidden" />
+
+            <div id="emailCodeWrap" class="mt-2 d-none">
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control code-input-sm" id="emailCode"
+                           maxlength="6" inputmode="numeric" placeholder="——————" />
+                    <button type="button" class="btn btn-outline-secondary btn-verify"
+                            onclick="verifyCode('email')">
+                        <i class="bi bi-check-lg"></i>
+                    </button>
+                </div>
+                <div id="emailCodeStatus" class="form-text mt-1"></div>
+                <button type="button" class="btn btn-link btn-resend p-0 mt-1 d-none small"
+                        id="emailResendBtn" onclick="resendCode('email')">
+                    Надіслати повторно <span id="emailResendTimer"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="regPassword">
+                Пароль <span class="text-danger">*</span>
+            </label>
+            <div class="position-relative">
+                <input type="password" class="form-control pe-5" name="password" id="regPassword"
+                       placeholder="Мінімум 8 символів" autocomplete="new-password"
+                       oninput="checkStrength(this.value)" required />
+                <button type="button" class="btn-eye" onclick="togglePass('regPassword','regEye')">
+                    <i class="bi bi-eye" id="regEye"></i>
+                </button>
+            </div>
+            <div class="strength-bar" id="strengthBar"></div>
+            <div class="form-text" id="strengthText"></div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">
+                Повторіть пароль <span class="text-danger">*</span>
+            </label>
+            <div class="position-relative">
+                <input type="password" class="form-control pe-5" name="confirmPassword"
+                       id="confirmPassword" placeholder="Повторіть пароль"
+                       autocomplete="new-password" required />
+                <button type="button" class="btn-eye" onclick="togglePass('confirmPassword','confirmEye')">
+                    <i class="bi bi-eye" id="confirmEye"></i>
+                </button>
+            </div>
+            <div class="form-text text-danger d-none" id="passwordMismatch">Паролі не збігаються</div>
+        </div>
+
+        <button type="submit" class="btn btn-auth" id="submitBtn" disabled>
+            Створити акаунт
+        </button>
+
+    </form>
+
+    <p class="text-center mt-3 mb-0 small" style="color:var(--sh-text-muted);">
+        Вже є акаунт? <a href="/Auth/Login" class="auth-link">Увійти</a>
+    </p>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/inputmask@5.0.9/dist/inputmask.min.js"></script>
+    <script>
+// ── Стан верифікації ───────────────────────────────────────────
+var verified = { phone: false, email: false };
+var resendTimers = { phone: null, email: null };
+var csrfToken = document.querySelector('[name=__RequestVerificationToken]').value;
+
+// ── Маска телефону ─────────────────────────────────────────────
+Inputmask({ mask: '+380 99 999 9999', showMaskOnHover: false })
+    .mask(document.getElementById('phoneInput'));
+
+// ── Активація кнопки "Надіслати код" ──────────────────────────
+document.getElementById('phoneInput').addEventListener('input', function () {
+    var clean = this.value.replace(/[\s_]/g, '');
+    document.getElementById('sendPhoneBtn').disabled = clean.length < 13; // +380XXXXXXXXX
+});
+
+document.getElementById('emailInput').addEventListener('input', function () {
+    var valid = /^[^\s@("@")]+@("@")[^\s@("@")]+\.[^\s@("@")]+$/.test(this.value);
+    document.getElementById('sendEmailBtn').disabled = !valid;
+});
+
+// ── Надіслати код ──────────────────────────────────────────────
+async function sendCode(type) {
+    var value = type === 'phone'
+        ? document.getElementById('phoneInput').value.replace(/\s/g, '')
+        : document.getElementById('emailInput').value.trim();
+
+    var btn = document.getElementById(type === 'phone' ? 'sendPhoneBtn' : 'sendEmailBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+    try {
+        var res = await fetch('/Auth/SendVerificationCode', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': csrfToken
+            },
+            body: JSON.stringify({ type: type, value: value })
+        });
+
+        var data = await res.json();
+
+        if (data.success) {
+            document.getElementById(type + 'CodeWrap').classList.remove('d-none');
+            setStatus(type, '', '');
+            startResendTimer(type, 60);
+
+            // DEV заглушка — показуємо код прямо на сторінці
+            if (data.stubCode) {
+                setStatus(type,
+                    'DEV · Код: <strong>' + data.stubCode + '</strong> · натисніть щоб вставити',
+                    'stub',
+                    function() { fillCode(type, data.stubCode); });
+            }
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'Надіслати код';
+            setStatus(type, data.error || 'Помилка надсилання', 'error');
+        }
+    } catch {
+        btn.disabled = false;
+        btn.textContent = 'Надіслати код';
+        setStatus(type, 'Помилка з\'єднання', 'error');
+    }
+}
+
+// ── Верифікувати код ───────────────────────────────────────────
+async function verifyCode(type) {
+    var code = document.getElementById(type + 'Code').value.trim();
+    if (code.length !== 6) return;
+
+    var value = type === 'phone'
+        ? document.getElementById('phoneInput').value.replace(/\s/g, '')
+        : document.getElementById('emailInput').value.trim();
+
+    try {
+        var res = await fetch('/Auth/VerifyRegistrationCode', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': csrfToken
+            },
+            body: JSON.stringify({ type: type, value: value, code: code })
+        });
+
+        var data = await res.json();
+
+        if (data.success) {
+            verified[type] = true;
+            // Зберігаємо верифіковане значення в hidden input
+            document.getElementById(type + 'Hidden').value = value;
+
+            // Блокуємо поле і кнопку — вже підтверджено
+            document.getElementById(type + 'Input').readOnly = true;
+            document.getElementById(type === 'phone' ? 'sendPhoneBtn' : 'sendEmailBtn').disabled = true;
+            document.getElementById(type + 'Code').readOnly = true;
+
+            setStatus(type, '✓ Підтверджено', 'success');
+            checkCanSubmit();
+        } else {
+            setStatus(type, data.error || 'Невірний код', 'error');
+        }
+    } catch {
+        setStatus(type, 'Помилка з\'єднання', 'error');
+    }
+}
+
+// ── Повторне надсилання ────────────────────────────────────────
+async function resendCode(type) {
+    document.getElementById(type + 'ResendBtn').classList.add('d-none');
+    await sendCode(type);
+}
+
+// ── Таймер повторного надсилання ──────────────────────────────
+function startResendTimer(type, seconds) {
+    var btn     = document.getElementById(type + 'ResendBtn');
+    var timerEl = document.getElementById(type + 'ResendTimer');
+
+    btn.classList.add('d-none');
+    if (resendTimers[type]) clearInterval(resendTimers[type]);
+
+    timerEl.textContent = '(' + seconds + 'с)';
+    resendTimers[type] = setInterval(function () {
+        seconds--;
+        timerEl.textContent = '(' + seconds + 'с)';
+        if (seconds <= 0) {
+            clearInterval(resendTimers[type]);
+            timerEl.textContent = '';
+            btn.classList.remove('d-none');
+        }
+    }, 1000);
+}
+
+// ── Вставити код з заглушки ────────────────────────────────────
+function fillCode(type, code) {
+    var input = document.getElementById(type + 'Code');
+    input.value = code;
+    input.focus();
+    setTimeout(function () { verifyCode(type); }, 300);
+}
+
+// ── Статус під полем ───────────────────────────────────────────
+function setStatus(type, msg, state, clickFn) {
+    var el = document.getElementById(type + 'CodeStatus');
+    el.innerHTML = msg;
+    el.className = 'form-text mt-1';
+    if (state === 'success') { el.classList.add('text-success'); }
+    if (state === 'error')   { el.classList.add('text-danger'); }
+    if (state === 'stub')    {
+        el.classList.add('stub-status');
+        el.style.cursor = 'pointer';
+        if (clickFn) el.onclick = clickFn;
+    }
+}
+
+// ── Чи можна сабмітити ─────────────────────────────────────────
+function checkCanSubmit() {
+    var atLeastOne = verified.phone || verified.email;
+    document.getElementById('submitBtn').disabled = !atLeastOne;
+}
+
+// ── Перевірка паролів ──────────────────────────────────────────
+function checkStrength(v) {
+    var bar = document.getElementById('strengthBar');
+    var txt = document.getElementById('strengthText');
+    if (!v) { bar.style.width = '0'; txt.textContent = ''; return; }
+    var score = 0;
+    if (v.length >= 8)           score++;
+    if (v.length >= 12)          score++;
+    if (/[A-Z]/.test(v))         score++;
+    if (/[0-9]/.test(v))         score++;
+    if (/[^A-Za-z0-9]/.test(v))  score++;
+    var map = [
+        { w: '20%',  c: '#ef4444', t: 'Слабкий' },
+        { w: '40%',  c: '#f97316', t: 'Слабкий' },
+        { w: '60%',  c: '#eab308', t: 'Середній' },
+        { w: '80%',  c: '#84cc16', t: 'Добрий' },
+        { w: '100%', c: '#22c55e', t: 'Відмінний' }
+    ];
+    var s = map[Math.min(score, 4)];
+    bar.style.width = s.w; bar.style.background = s.c;
+    txt.textContent = s.t; txt.style.color = s.c;
+}
+
+function togglePass(inputId, iconId) {
+    var p = document.getElementById(inputId);
+    var i = document.getElementById(iconId);
+    p.type = p.type === 'password' ? 'text' : 'password';
+    i.className = p.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+// ── Валідація перед сабмітом ───────────────────────────────────
+document.getElementById('registerForm').addEventListener('submit', function (e) {
+    var p1   = document.getElementById('regPassword').value;
+    var p2   = document.getElementById('confirmPassword').value;
+    var hint = document.getElementById('passwordMismatch');
+
+    if (p1 !== p2) {
+        e.preventDefault();
+        hint.classList.remove('d-none');
+        return;
+    }
+    hint.classList.add('d-none');
+
+    if (!verified.phone && !verified.email) {
+        e.preventDefault();
+        document.getElementById('serverError').classList.remove('d-none');
+        document.getElementById('serverErrorText').textContent =
+            'Підтвердіть хоча б один контакт (телефон або email)';
+    }
+});
+
+document.getElementById('confirmPassword').addEventListener('input', function () {
+    var p1 = document.getElementById('regPassword').value;
+    document.getElementById('passwordMismatch')
+        .classList.toggle('d-none', this.value === p1 || this.value === '');
+});
+
+// ── Автоверифікація при введенні 6 цифр ───────────────────────
+['phoneCode', 'emailCode'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '');
+        if (this.value.length === 6) {
+            verifyCode(id === 'phoneCode' ? 'phone' : 'email');
+        }
+    });
+});
+    </script>
+}

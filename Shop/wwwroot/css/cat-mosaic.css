@@ -1,0 +1,218 @@
+﻿/* =============================================
+   banners.css — Category mosaic / cat-tiles
+   ToXic Shop | Bootstrap 5 base
+   ============================================= */
+
+/* ---------- Mosaic grid ---------- */
+.cats-mosaic {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 180px);
+    gap: 8px;
+}
+
+/* First tile — tall (spans 2 rows) */
+.cat-tile--tall {
+    grid-row: span 2;
+}
+
+/* Third tile — wide (spans 2 columns) */
+.cat-tile--wide {
+    grid-column: span 2;
+}
+
+/* ---------- Tile base ---------- */
+.cat-tile {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    display: block;
+    text-decoration: none;
+    background-color: var(--sh-icon-bg);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+    .cat-tile:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+    }
+
+    .cat-tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+/* ---------- Overlay (for tiles with image) ---------- */
+.cat-tile-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.55) 0%, transparent 55%);
+    display: flex;
+    align-items: flex-end;
+    padding: 14px 16px;
+}
+
+/* ---------- Placeholder (no image) ---------- */
+.cat-tile-placeholder {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    padding: 16px 18px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-color: var(--sh-bg);
+    border: 1px solid var(--sh-border);
+    border-radius: 12px;
+}
+
+    /* Radial glow in corner — accent colour */
+    .cat-tile-placeholder::before {
+        content: '';
+        position: absolute;
+        right: -40px;
+        top: -60px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--sh-accent) 0%, transparent 65%);
+        opacity: .08;
+        pointer-events: none;
+    }
+
+    /* Small secondary glow */
+    .cat-tile-placeholder::after {
+        content: '';
+        position: absolute;
+        right: 60px;
+        bottom: -30px;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--sh-accent) 0%, transparent 70%);
+        opacity: .05;
+        pointer-events: none;
+    }
+
+/* ---------- Icon (tennis ball SVG) ---------- */
+.cat-tile-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 110px;
+    height: 110px;
+    fill: var(--sh-accent);
+    opacity: .18;
+    pointer-events: none;
+    flex-shrink: 0;
+}
+
+/* Larger icon for tall tile */
+.cat-tile--tall .cat-tile-icon {
+    width: 150px;
+    height: 150px;
+    opacity: .15;
+}
+
+/* ---------- Category name ---------- */
+.cat-tile-name {
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    color: var(--sh-text);
+}
+
+/* Larger name for tall tile */
+.cat-tile--tall .cat-tile-name {
+    font-size: 1.6rem;
+    letter-spacing: -.02em;
+}
+
+/* Name on image overlay — always white */
+.cat-tile-overlay .cat-tile-name {
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.cat-tile--tall .cat-tile-overlay .cat-tile-name {
+    font-size: 1.4rem;
+}
+
+/* ---------- Skeleton loader ---------- */
+.cat-tile-placeholder--skeleton {
+    background-color: var(--sh-icon-bg);
+    border-color: transparent;
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+    .cat-tile-placeholder--skeleton::before,
+    .cat-tile-placeholder--skeleton::after {
+        display: none;
+    }
+
+.cat-skeleton-icon {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: var(--sh-border);
+}
+
+.cat-skeleton-text {
+    width: 60%;
+    height: 14px;
+    border-radius: 6px;
+    background-color: var(--sh-border);
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes skeleton-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .45;
+    }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 575.98px) {
+    .cats-mosaic {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: repeat(3, 140px);
+    }
+
+    .cat-tile--tall {
+        grid-row: span 1;
+    }
+
+    .cat-tile--wide {
+        grid-column: span 2;
+    }
+
+    .cat-tile-icon {
+        width: 80px;
+        height: 80px;
+    }
+
+    .cat-tile--tall .cat-tile-icon {
+        width: 80px;
+        height: 80px;
+    }
+
+    .cat-tile--tall .cat-tile-name {
+        font-size: 1.15rem;
+    }
+}

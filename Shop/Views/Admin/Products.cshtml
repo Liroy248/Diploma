@@ -1,0 +1,1082 @@
+﻿@{
+    ViewData["Title"] = "Товари";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/lib/datatables/css/dataTables.bootstrap4.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+    <style>
+        /* Таблиця */
+        #productsTable td {
+            vertical-align: middle;
+        }
+
+        .variant-row td {
+            background: #f8f9fa;
+        }
+
+        .toggle-btn {
+            transition: transform .2s ease;
+        }
+
+            .toggle-btn.open {
+                transform: rotate(90deg);
+            }
+
+        /* Модал — фото-превью */
+        .photo-thumb-wrap {
+            position: relative;
+            display: inline-block;
+            margin: 4px;
+            cursor: pointer;
+        }
+
+            .photo-thumb-wrap img {
+                width: 72px;
+                height: 72px;
+                object-fit: cover;
+                border-radius: 4px;
+                border: 2px solid #dee2e6;
+                transition: border-color .15s;
+            }
+
+            .photo-thumb-wrap.is-primary img {
+                border-color: #28a745;
+            }
+
+            .photo-thumb-wrap .btn-remove-img {
+                position: absolute;
+                top: -6px;
+                right: -6px;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: #dc3545;
+                color: #fff;
+                border: none;
+                font-size: 10px;
+                line-height: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+            }
+
+            .photo-thumb-wrap .primary-badge {
+                position: absolute;
+                bottom: 2px;
+                left: 2px;
+                font-size: 9px;
+                padding: 1px 4px;
+            }
+
+        /* Атрибут-бейдж */
+        .attribute-container {
+            cursor: default;
+        }
+
+        .c-pointer {
+            cursor: pointer;
+        }
+
+        .width-fit-content {
+            width: fit-content;
+        }
+
+        /* Зображення дроп-зона */
+        .drop-zone {
+            border: 2px dashed #ced4da;
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+            color: #adb5bd;
+            cursor: pointer;
+            transition: border-color .2s, background .2s;
+        }
+
+            .drop-zone:hover, .drop-zone.dragover {
+                border-color: #28a745;
+                background: #f6fff8;
+                color: #28a745;
+            }
+    </style>
+}
+
+<div class="row row-cols-2 row-cols-md-4 mb-3" id="statsRow">
+    <div class="col">
+        <div class="small-box bg-success">
+            <div class="inner"><h3 id="statTotal">—</h3><p>Всього товарів</p></div>
+            <div class="icon"><i class="fas fa-box"></i></div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="small-box bg-info">
+            <div class="inner"><h3 id="statVariants">—</h3><p>Варіантів SKU</p></div>
+            <div class="icon"><i class="fas fa-cubes"></i></div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="small-box bg-warning">
+            <div class="inner"><h3 id="statLowStock">—</h3><p>Мало на складі</p></div>
+            <div class="icon"><i class="fas fa-exclamation-triangle"></i></div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="small-box bg-danger">
+            <div class="inner"><h3 id="statOutStock">—</h3><p>Немає в наявності</p></div>
+            <div class="icon"><i class="fas fa-times-circle"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Список товарів</h3>
+        <div class="card-tools">
+            <div class="d-flex flex-row text-nowrap gap-2">
+                <input type="text" id="tableSearch" class="form-control form-control-sm"
+                       placeholder="Пошук товару..." autocomplete="off">
+
+                <select id="tableCatFilter" class="form-select form-select-sm d-inline" style="max-width:180px">
+                    <option value="">Всі категорії</option>
+                </select>
+
+                <button type="button" class="btn btn-sm btn-success" id="btnOpenCreate">
+                    <i class="fas fa-plus mr-1"></i> Додати товар
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive pt-3">
+            <table class="table table-sm table-hover table-striped text-nowrap mb-0" id="productsTable">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th style="width:52px">Фото</th>
+                        <th>Назва</th>
+                        <th>Категорія</th>
+                        <th>Варіантів</th>
+                        <th>Ціна</th>
+                        <th>Склад</th>
+                        <th>Створено</th>
+                        <th style="width:80px">Дії</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header bg-success text-white py-2">
+                <h5 class="modal-title" id="modalTitle">Новий товар</h5>
+                <button type="button" class="close text-white" data-bs-dismiss="modal"><span>&times;</span></button>
+            </div>
+
+            <div class="modal-body p-0">
+                <ul class="nav nav-tabs px-3 pt-2" id="productTabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#tabBasic">
+                            <i class="fas fa-info-circle mr-1"></i>Основне
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#tabVariants">
+                            <i class="fas fa-cubes mr-1"></i>Варіанти
+                            <span class="badge badge-secondary ml-1" id="variantCount">0</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content p-3">
+
+                    <div class="tab-pane fade show active" id="tabBasic">
+                        <div class="row">
+                            <div class="col-md-8 col-12">
+                                <div class="form-group">
+                                    <label>Назва товару <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="productName"
+                                           placeholder="Наприклад: Royal Canin Adult Medium">
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-12">
+                                <div class="form-group">
+                                    <label>Категорія <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="productCategory">
+                                        <option value="">— оберіть —</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label>Технічний опис</label>
+                                    <textarea class="form-control" id="productDesc" rows="4"
+                                              placeholder="Склад, особливості, рекомендації..."></textarea>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <hr class="my-1" />
+                                <label class="form-label fw-semibold mb-2">
+                                    <i class="fas fa-tags text-success me-1"></i>
+                                    Атрибути товару
+                                    <span class="text-muted fw-normal small ms-1">
+                                        — оберіть ті, які варіюються між варіантами
+                                    </span>
+                                </label>
+                                <div class="alert alert-info py-2 small mb-2">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Відмічені тут атрибути з'являться у <strong>кожному варіанті</strong>
+                                    як обов'язковий селект значень.
+                                </div>
+                                <div class="border rounded p-2 d-flex flex-row flex-wrap gap-1 align-items-center"
+                                     id="attributes_container">
+                                    <div class="dropdown">
+                                        <div class="badge badge-primary align-content-center c-pointer functional-item"
+                                             data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                                             id="btn_add_attribute" style="height:26px;width:26px">
+                                            <i class="fa fa-plus"></i>
+                                        </div>
+                                        <div class="dropdown-menu p-2" style="min-width:220px">
+                                            <input type="search" class="form-control form-control-sm mb-2"
+                                                   id="attribute_search" placeholder="Пошук...">
+                                            <div id="attribute_list" style="max-height:200px;overflow-y:auto"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="tabVariants">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <p class="text-muted mb-0 small">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Кожен варіант — окремий SKU з ціною, залишком та атрибутами
+                            </p>
+                            <button type="button" class="btn btn-sm btn-outline-success" id="btnAddVariant">
+                                <i class="fas fa-plus mr-1"></i> Додати варіант
+                            </button>
+                        </div>
+                        <div id="variantsContainer"></div>
+                    </div>
+
+                </div>
+            </div><!-- /modal-body -->
+
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Скасувати</button>
+                <button type="button" class="btn btn-success btn-sm" id="btnSaveProduct">
+                    <i class="fas fa-save mr-1"></i> Зберегти
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/lib/custom/js/custom-functions.js"></script>
+
+    <script>
+        // ════════════════════════════════════════════════════════════════════════
+        //  GLOBALS
+        // ════════════════════════════════════════════════════════════════════════
+        let dtTable = null;
+        let allAttributes = [];   // [{ attributeID, name, isFilterable, options:[{optionID,value}] }]
+        let allCategories = [];   // [{ categoryID, name }]
+        let editingProductId = null;   // null = create, number = edit
+        let variantCounter = 0;
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  INIT
+        // ════════════════════════════════════════════════════════════════════════
+        document.addEventListener("DOMContentLoaded", async () => {
+            await Promise.all([loadCategories(), loadAttributes()]);
+            initDataTable();
+            bindEvents();
+        });
+
+        async function loadCategories() {
+            const res = await fetch('/Admin/GetCategories');
+            allCategories = await res.json();
+
+            // Заповнюємо селекти категорій
+            const optHtml = allCategories.map(c =>
+                `<option value="${c.categoryID}">${c.name}</option>`
+            ).join('');
+            document.getElementById('productCategory').innerHTML =
+                '<option value="">— оберіть —</option>' + optHtml;
+
+            const filterSel = document.getElementById('tableCatFilter');
+            filterSel.innerHTML = '<option value="">Всі категорії</option>' + optHtml;
+        }
+
+        async function loadAttributes() {
+            const res = await fetch('/Admin/GetAttributes');
+            allAttributes = await res.json();
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  DATATABLE
+        // ════════════════════════════════════════════════════════════════════════
+        function initDataTable() {
+            dtTable = $('#productsTable').DataTable({
+                processing: true,
+                serverSide: true,
+                autoWidth: false,
+                ajax: {
+                    url: '/Admin/GetProducts',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': getAntiforgeryToken() },
+                    data: d => {
+                        d.searchText = document.getElementById('tableSearch').value;
+                        d.categoryId = document.getElementById('tableCatFilter').value;
+                        return d;
+                    }
+                },
+                columns: [
+                    {
+                        data: null, orderable: false, searchable: false,
+                        render: (d) =>
+                            `<button class="btn btn-xs btn-default toggle-btn" data-id="${d.productID}">
+                            <i class="fas fa-chevron-right fa-xs"></i>
+                         </button>` },
+                    {
+                        data: 'primaryImageUrl', orderable: false, searchable: false,
+                        render: url => url
+                            ? `<img src="${url}" class="img-circle elevation-1"
+                                style="width:38px;height:38px;object-fit:cover" alt="">`
+                            : `<div class="img-circle bg-secondary d-flex align-items-center justify-content-center"
+                                 style="width:38px;height:38px">
+                              <i class="fas fa-image text-white"></i>
+                           </div>` },
+                    {
+                        data: 'name',
+                        render: (name, _, row) =>
+                            `<strong>${escHtml(name)}</strong>${row.technicalDescription
+                                ? `<br><small class="text-muted">${escHtml(row.technicalDescription.substring(0, 60))}${row.technicalDescription.length > 60 ? '...' : ''}</small>`
+                                : ''}`
+                    },
+                    {
+                        data: 'categoryName',
+                        render: n => `<span class="badge badge-success">${escHtml(n)}</span>`
+                    },
+                    {
+                        data: 'variantCount',
+                        render: c => `<span class="badge badge-info">${c}</span>`
+                    },
+                    {
+                        data: null,
+                        render: (_, __, row) => {
+                            const prices = (row.variants || []).map(v => v.price).filter(p => p > 0);
+                            if (!prices.length) return '—';
+                            const min = Math.min(...prices);
+                            const max = Math.max(...prices);
+                            if (min === max)
+                                return `<strong>${formatPrice(min)} ₴</strong>`;
+                            return `<strong>${formatPrice(min)} – ${formatPrice(max)} ₴</strong>`;
+                        }
+                    },
+                    //{
+                    //    data: 'minPrice',
+                    //    render: p => p != null ? `<strong>від ${formatPrice(p)} ₴</strong>` : '—'
+                    //},
+                    {
+                        data: 'totalStock',
+                        render: s => {
+                            const cls = s === 0 ? 'danger' : s < 5 ? 'warning' : 'success';
+                            return `<span class="badge badge-${cls}">${s} шт</span>`;
+                        }
+                    },
+                    {
+                        data: 'createdAt',
+                        render: d => d ? `<small class="text-muted">${formatDate(d)}</small>` : '—'
+                    },
+                    {
+                        data: null, orderable: false, searchable: false,
+                        render: (_, __, row) =>
+                            `<div class="btn-group btn-group-sm">
+                           <button class="btn btn-info btn-edit" data-id="${row.productID}" title="Редагувати">
+                               <i class="fas fa-edit"></i>
+                           </button>
+                           <button class="btn btn-danger btn-delete" data-id="${row.productID}" title="Видалити">
+                               <i class="fas fa-trash"></i>
+                           </button>
+                         </div>` }
+                ],
+                order: [[7, 'desc']],
+                pageLength: 15,
+                searching: false,
+                language: {
+                    info: 'Показано з _START_ по _END_ з _TOTAL_ товарів',
+                    infoEmpty: 'Немає товарів',
+                    infoFiltered: '(відфільтровано з _MAX_)',
+                    paginate: { first: '<<', last: '>>', next: '>', previous: '<' },
+                    emptyTable: 'Товарів не знайдено',
+                    processing: '<i class="fas fa-spinner fa-spin"></i> Завантаження...'
+                },
+                drawCallback() {
+                    renderVariantSubRows(this.api().data().toArray());
+                    updateStats(this.api().data().toArray());
+                }
+            });
+
+            let searchTimer;
+            document.getElementById('tableSearch').addEventListener('input', function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => dtTable.ajax.reload(), 400);
+            });
+            document.getElementById('tableCatFilter').addEventListener('change', function () {
+                dtTable.ajax.reload();
+            });
+        }
+
+        // Вставляємо рядки варіантів після кожного батьківського
+        function renderVariantSubRows(data) {
+            if (!data || !data.length) return;
+            data.forEach(row => {
+                const parentTr = $(`#productsTable tbody tr`).filter((_, tr) => {
+                    const btn = tr.querySelector('.toggle-btn');
+                    return btn && btn.dataset.id == row.productID;
+                });
+                if (!parentTr.length) return;
+
+                // Видаляємо старий sub-row якщо є
+                parentTr.next('.variant-sub-row').remove();
+
+                const subHtml = buildVariantSubRow(row);
+                parentTr.after(subHtml);
+            });
+        }
+
+        function buildVariantSubRow(row) {
+            const varRows = (row.variants || []).map(v => {
+                const stock = v.stockQuantity;
+                const sCls = stock === 0 ? 'danger' : stock < 5 ? 'warning' : 'success';
+                const attrs = (v.attributes || [])
+                    .map(a => `<span class="badge badge-secondary">${escHtml(a.attributeName)}: ${escHtml(a.optionValue)}</span>`)
+                    .join(' ');
+                return `
+                <tr>
+                  <td style="padding-left:2.5rem"><code>${escHtml(v.sku)}</code></td>
+                  <td>${formatPrice(v.price)} ₴</td>
+                  <td><span class="badge badge-${sCls}">${stock} шт</span></td>
+                  <td>${attrs || '<span class="text-muted">—</span>'}</td>
+                  <td></td>
+                </tr>`;
+            }).join('');
+
+            return `
+            <tr class="variant-sub-row" id="sub-${row.productID}" style="display:none">
+              <td colspan="9" class="p-0">
+                <table class="table table-sm mb-0" style="background:#f8f9fa">
+                  <thead class="thead-light">
+                    <tr>
+                      <th style="width:160px;padding-left:2.5rem">SKU</th>
+                      <th style="width:110px">Ціна</th>
+                      <th style="width:100px">Залишок</th>
+                      <th>Атрибути</th>
+                      <th style="width:80px"></th>
+                    </tr>
+                  </thead>
+                  <tbody>${varRows || '<tr><td colspan="5" class="text-center text-muted py-2">Варіантів немає</td></tr>'}</tbody>
+                </table>
+              </td>
+            </tr>`;
+        }
+
+        function updateStats(data) {
+            let totalVariants = 0, lowStock = 0, outStock = 0;
+            data.forEach(p => {
+                totalVariants += p.variantCount || 0;
+                (p.variants || []).forEach(v => {
+                    if (v.stockQuantity === 0) outStock++;
+                    else if (v.stockQuantity < 5) lowStock++;
+                });
+            });
+            document.getElementById('statTotal').textContent = data.length;
+            document.getElementById('statVariants').textContent = totalVariants;
+            document.getElementById('statLowStock').textContent = lowStock;
+            document.getElementById('statOutStock').textContent = outStock;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  BIND EVENTS
+        // ════════════════════════════════════════════════════════════════════════
+        function bindEvents() {
+            // Відкрити/закрити варіанти
+            $('#productsTable tbody').on('click', '.toggle-btn', function () {
+                const id = this.dataset.id;
+                const sub = document.getElementById(`sub-${id}`);
+                const ico = this.querySelector('i');
+                if (!sub) return;
+                const isOpen = sub.style.display !== 'none';
+                sub.style.display = isOpen ? 'none' : '';
+                this.classList.toggle('open', !isOpen);
+            });
+
+            // Кнопка редагувати
+            $('#productsTable tbody').on('click', '.btn-edit', function () {
+                openEditModal(+this.dataset.id);
+            });
+
+            // Кнопка видалити
+            $('#productsTable tbody').on('click', '.btn-delete', function () {
+                confirmDeleteProduct(+this.dataset.id);
+            });
+
+            // Відкрити модал "Додати"
+            document.getElementById('btnOpenCreate').addEventListener('click', () => openCreateModal());
+
+            // Зберегти товар
+            document.getElementById('btnSaveProduct').addEventListener('click', () => saveProduct());
+
+            // Додати варіант
+            document.getElementById('btnAddVariant').addEventListener('click', () => addVariant());
+
+            // Атрибут — пошук при відкритті дропдауну
+            document.getElementById('btn_add_attribute').addEventListener('shown.bs.dropdown', () => {
+                renderAttributeList();
+                const inp = document.getElementById('attribute_search');
+                inp.value = '';
+                inp.focus();
+            });
+
+            document.getElementById('attribute_search').addEventListener('input', function () {
+                renderAttributeList(this.value);
+            });
+
+            // Вибір атрибута з дропдауну
+            document.getElementById('attribute_list').addEventListener('click', e => {
+                const item = e.target.closest('.dropdown-item');
+                if (!item) return;
+                addAttributeTag(+item.dataset.id, item.dataset.name, item.dataset.filterable === 'true');
+                renderAttributeList(document.getElementById('attribute_search').value);
+                syncVariantAttributeColumns();
+            });
+
+            // Видалення атрибута
+            document.getElementById('attributes_container').addEventListener('click', async e => {
+                const btn = e.target.closest('[data-name="btn_remove_attribute"]');
+                if (!btn) return;
+                const tag = btn.closest('.attribute-container');
+                const attrId = +tag.dataset.attributeId;
+
+                // Перевіряємо чи заповнений в варіантах
+                const filled = isAttributeFilledInVariants(attrId);
+                if (filled) {
+                    const res = await Swal.fire({
+                        title: 'Увага!',
+                        html: 'Цей атрибут вже заповнений у варіантах.<br>Видалити його та очистити значення?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Так, видалити',
+                        cancelButtonText: 'Скасувати',
+                        confirmButtonColor: '#dc3545'
+                    });
+                    if (!res.isConfirmed) return;
+                }
+
+                tag.remove();
+                syncVariantAttributeColumns();
+            });
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  МОДАЛ  —  відкриття
+        // ════════════════════════════════════════════════════════════════════════
+        function openCreateModal() {
+            editingProductId = null;
+            variantCounter = 0;
+            document.getElementById('modalTitle').textContent = 'Новий товар';
+            document.getElementById('productName').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productDesc').value = '';
+            // Видаляємо всі атрибут-теги
+            document.querySelectorAll('#attributes_container .attribute-container').forEach(el => el.remove());
+            document.getElementById('variantsContainer').innerHTML = '';
+            updateVariantCount();
+
+            // Переключаємо на перший таб
+            document.querySelector('[href="#tabBasic"]').click();
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('productModal')).show();
+        }
+
+        async function openEditModal(productId) {
+            const res = await fetch(`/Admin/GetProduct?id=${productId}`);
+            if (!res.ok) { showError('Не вдалося завантажити товар'); return; }
+            const data = await res.json();
+
+            editingProductId = productId;
+            variantCounter = 0;
+
+            document.getElementById('modalTitle').textContent = 'Редагування товару';
+            document.getElementById('productName').value = data.name || '';
+            document.getElementById('productCategory').value = data.categoryID || '';
+            document.getElementById('productDesc').value = data.technicalDescription || '';
+
+            // Атрибути
+            document.querySelectorAll('#attributes_container .attribute-container').forEach(el => el.remove());
+            (data.selectedAttributeIDs || []).forEach(attrId => {
+                const attr = allAttributes.find(a => a.attributeID === attrId);
+                if (attr) addAttributeTag(attr.attributeID, attr.name, attr.isFilterable);
+            });
+
+            // Варіанти
+            document.getElementById('variantsContainer').innerHTML = '';
+            (data.variants || []).forEach(v => addVariant(v));
+
+            updateVariantCount();
+            document.querySelector('[href="#tabBasic"]').click();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('productModal')).show();
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  АТРИБУТИ
+        // ════════════════════════════════════════════════════════════════════════
+        function getSelectedAttributeIds() {
+            return [...document.querySelectorAll('#attributes_container .attribute-container')]
+                .map(el => +el.dataset.attributeId);
+        }
+
+        function renderAttributeList(filter = '') {
+            const list = document.getElementById('attribute_list');
+            const selectedIds = getSelectedAttributeIds();
+            const lf = filter.toLowerCase();
+            list.innerHTML = '';
+
+            allAttributes
+                .filter(a => !selectedIds.includes(a.attributeID))
+                .filter(a => !lf || a.name.toLowerCase().includes(lf))
+                .forEach(attr => {
+                    const el = document.createElement('div');
+                    el.className = 'dropdown-item c-pointer rounded';
+                    el.textContent = attr.name;
+                    el.dataset.id = attr.attributeID;
+                    el.dataset.name = attr.name;
+                    el.dataset.filterable = attr.isFilterable;
+                    list.appendChild(el);
+                });
+
+            if (!list.children.length)
+                list.innerHTML = '<div class="text-muted small px-2">Нічого не знайдено</div>';
+        }
+
+        function addAttributeTag(attrId, name, isFilterable) {
+            const container = document.getElementById('attributes_container');
+            const btn = document.getElementById('btn_add_attribute');
+
+            const tag = document.createElement('div');
+            tag.className = 'badge badge-light border d-flex width-fit-content p-0 attribute-container align-items-center';
+            tag.dataset.attributeId = attrId;
+            tag.innerHTML = `
+                <span class="p-1 align-content-center">${escHtml(name)}</span>
+                ${isFilterable ? '<i class="fas fa-filter text-success fa-xs mx-1" title="Фільтрується"></i>' : ''}
+                <span class="p-1 border-left align-content-center c-pointer functional-item"
+                      data-name="btn_remove_attribute">&times;</span>`;
+
+            container.appendChild(tag, btn.parentElement);
+        }
+
+        function isAttributeFilledInVariants(attrId) {
+            return !!document.querySelector(
+                `#variantsContainer select[data-attr-id="${attrId}"]`
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  ВАРІАНТИ
+        // ════════════════════════════════════════════════════════════════════════
+        function addVariant(existingData = null) {
+            variantCounter++;
+            const idx = variantCounter;
+            const card = document.createElement('div');
+            card.className = 'card card-secondary card-outline mb-2';
+            card.id = `variant-card-${idx}`;
+            card.dataset.variantIdx = idx;
+            if (existingData?.variantID) card.dataset.variantId = existingData.variantID;
+
+            const sku = existingData?.sku || '';
+            const price = existingData?.price || '';
+            const stock = existingData?.stockQuantity ?? 0;
+
+            card.innerHTML = `
+            <div class="card-header p-2">
+              <h3 class="card-title"><i class="fas fa-cube mr-2 text-muted"></i>Варіант #${idx}</h3>
+              <div class="card-tools">
+                <button type="button" class="btn btn-tool text-danger btn-remove-variant" title="Видалити">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>SKU <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control variant-sku" placeholder="RC-AM-1KG" value="${escHtml(sku)}">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Ціна (₴) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <div class="input-group-prepend"><span class="input-group-text">₴</span></div>
+                      <input type="number" class="form-control variant-price" value="${price}" min="0" step="0.01">
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Залишок (шт.)</label>
+                    <div class="input-group">
+                      <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-warehouse"></i></span></div>
+                      <input type="number" class="form-control variant-stock" value="${stock}" min="0">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <hr class="mt-0">
+              <div class="row">
+                <div class="col-12 mb-2">
+                  <strong><i class="fas fa-tags mr-1 text-success"></i>Атрибути варіанту</strong>
+                </div>
+                <div class="col-12 variant-attrs-row row" id="variant-attrs-${idx}">
+                  <!-- динамічно -->
+                </div>
+              </div>
+              <hr class="mt-0">
+              <div class="row">
+                <div class="col-12 mb-2">
+                  <strong><i class="fas fa-images mr-1 text-success"></i>Зображення варіанту</strong>
+                </div>
+                <div class="col-12">
+                  <div class="drop-zone" id="dropzone-${idx}">
+                    <i class="fas fa-cloud-upload-alt fa-2x mb-1 d-block"></i>
+                    Перетягніть фото або <u>оберіть файли</u>
+                    <input type="file" id="fileInput-${idx}" multiple accept="image/*" style="display:none">
+                  </div>
+                  <small class="text-muted">Перше зображення буде головним. Клікніть на фото щоб зробити його головним.</small>
+                </div>
+                <div class="col-12 mt-2">
+                  <div class="d-flex flex-wrap" id="photoPreview-${idx}"></div>
+                </div>
+              </div>
+            </div>`;
+
+            document.getElementById('variantsContainer').appendChild(card);
+
+            // Видалення варіанта
+            card.querySelector('.btn-remove-variant').addEventListener('click', () => removeVariant(card));
+
+            // Дроп-зона
+            initDropZone(idx);
+
+            // Рендер атрибутів
+            renderVariantAttrSelects(idx, existingData?.attributeValues || []);
+
+            // Якщо є існуючі фото
+            if (existingData?.images) {
+                existingData.images.forEach(img => {
+                    addPhotoThumb(idx, img.url, img.isPrimary, img.imageID, false);
+                });
+            }
+
+            updateVariantCount();
+        }
+
+        function removeVariant(card) {
+            card.remove();
+            updateVariantCount();
+        }
+
+        function updateVariantCount() {
+            const cnt = document.querySelectorAll('#variantsContainer .card').length;
+            document.getElementById('variantCount').textContent = cnt;
+        }
+
+        // ── Атрибут-селекти варіанту ────────────────────────────────────────
+        function renderVariantAttrSelects(variantIdx, existingValues = []) {
+            const container = document.getElementById(`variant-attrs-${variantIdx}`);
+            if (!container) return;
+            container.innerHTML = '';
+
+            const selectedAttrIds = getSelectedAttributeIds();
+            if (!selectedAttrIds.length) {
+                container.innerHTML = '<div class="col-12 text-muted small">Спочатку оберіть атрибути на вкладці «Основне»</div>';
+                return;
+            }
+
+            selectedAttrIds.forEach(attrId => {
+                const attr = allAttributes.find(a => a.attributeID === attrId);
+                if (!attr) return;
+
+                const existingVal = existingValues.find(v => v.attributeID === attrId);
+                const opts = attr.options.map(o =>
+                    `<option value="${o.optionID}" ${existingVal?.optionID === o.optionID ? 'selected' : ''}>${escHtml(o.value)}</option>`
+                ).join('');
+
+                const col = document.createElement('div');
+                col.className = 'col-md-3 col-sm-6';
+                col.innerHTML = `
+                    <div class="form-group">
+                      <label class="small mb-1">
+                        ${escHtml(attr.name)}
+                        ${attr.isFilterable ? '<i class="fas fa-filter text-success fa-xs ml-1" title="Фільтрується"></i>' : ''}
+                      </label>
+                      <select class="form-control form-control-sm" data-attr-id="${attrId}">
+                        <option value="">— не вибрано —</option>
+                        ${opts}
+                      </select>
+                    </div>`;
+                container.appendChild(col);
+            });
+        }
+
+        // Оновлюємо атрибут-селекти у всіх варіантах при зміні списку атрибутів
+        function syncVariantAttributeColumns() {
+            document.querySelectorAll('#variantsContainer .card').forEach(card => {
+                const idx = +card.dataset.variantIdx;
+                // Збираємо поточні значення
+                const currentVals = [...card.querySelectorAll('select[data-attr-id]')].map(s => ({
+                    attributeID: +s.dataset.attrId,
+                    optionID: +s.value || 0
+                }));
+                renderVariantAttrSelects(idx, currentVals);
+            });
+        }
+
+        // ── Дроп-зона фото ────────────────────────────────────────────────
+        function initDropZone(variantIdx) {
+            const zone = document.getElementById(`dropzone-${variantIdx}`);
+            const input = document.getElementById(`fileInput-${variantIdx}`);
+
+            zone.addEventListener('click', () => input.click());
+            zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                handleFiles(variantIdx, e.dataTransfer.files);
+            });
+            input.addEventListener('change', () => handleFiles(variantIdx, input.files));
+        }
+
+        function handleFiles(variantIdx, files) {
+            [...files].forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const isFirst = !document.querySelector(`#photoPreview-${variantIdx} .photo-thumb-wrap`);
+                    addPhotoThumb(variantIdx, e.target.result, isFirst, null, true, file);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function addPhotoThumb(variantIdx, src, isPrimary, imageId, isNew, fileObj = null) {
+            const wrap = document.createElement('div');
+            wrap.className = `photo-thumb-wrap${isPrimary ? ' is-primary' : ''}`;
+            wrap.dataset.variantIdx = variantIdx;
+            if (imageId) wrap.dataset.imageId = imageId;
+            if (isNew && fileObj) wrap._fileObj = fileObj;
+            wrap.dataset.isNew = isNew ? '1' : '0';
+
+            wrap.innerHTML = `
+                <img src="${src}" alt="">
+                ${isPrimary ? '<span class="badge badge-success primary-badge">Головне</span>' : ''}
+                <button class="btn-remove-img" type="button" title="Видалити">&times;</button>`;
+
+            wrap.addEventListener('click', e => {
+                if (e.target.classList.contains('btn-remove-img')) {
+                    wrap.remove(); return;
+                }
+                // Зробити головним
+                document.querySelectorAll(`#photoPreview-${variantIdx} .photo-thumb-wrap`)
+                    .forEach(w => {
+                        w.classList.remove('is-primary');
+                        w.querySelector('.primary-badge')?.remove();
+                    });
+                wrap.classList.add('is-primary');
+                const badge = document.createElement('span');
+                badge.className = 'badge badge-success primary-badge';
+                badge.textContent = 'Головне';
+                wrap.appendChild(badge);
+            });
+
+            document.getElementById(`photoPreview-${variantIdx}`).appendChild(wrap);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  ЗБЕРЕЖЕННЯ
+        // ════════════════════════════════════════════════════════════════════════
+        async function saveProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const catId = +document.getElementById('productCategory').value;
+            const desc = document.getElementById('productDesc').value.trim();
+            const attrIds = getSelectedAttributeIds();
+            const varCards = [...document.querySelectorAll('#variantsContainer .card')];
+
+            // Валідація
+            if (!name) { switchTab('#tabBasic'); showError('Введіть назву товару'); return; }
+            if (!catId) { switchTab('#tabBasic'); showError('Оберіть категорію'); return; }
+            if (!varCards.length) { switchTab('#tabVariants'); showError('Додайте хоча б один варіант'); return; }
+
+            const variants = [];
+            for (let vi = 0; vi < varCards.length; vi++) {
+                const card = varCards[vi];
+                const sku = card.querySelector('.variant-sku').value.trim();
+                const price = +card.querySelector('.variant-price').value;
+                const stock = +card.querySelector('.variant-stock').value;
+
+                if (!sku) { switchTab('#tabVariants'); showError(`Варіант #${vi + 1}: вкажіть SKU`); return; }
+                if (!price) { switchTab('#tabVariants'); showError(`Варіант #${vi + 1}: вкажіть ціну`); return; }
+
+                const attrValues = [...card.querySelectorAll('select[data-attr-id]')]
+                    .filter(s => s.value)
+                    .map(s => ({ attributeID: +s.dataset.attrId, optionID: +s.value }));
+
+                // Зображення
+                const existingUrls = [];
+                const newFiles = [];
+                let primaryIdx = 0;
+                let globalIdx = 0;
+
+                [...card.querySelectorAll(`#photoPreview-${card.dataset.variantIdx} .photo-thumb-wrap`)].forEach(w => {
+                    const isPrim = w.classList.contains('is-primary');
+                    if (w.dataset.isNew === '1') {
+                        if (isPrim) primaryIdx = existingUrls.length + newFiles.length;
+                        newFiles.push(w._fileObj);
+                    } else {
+                        if (isPrim) primaryIdx = globalIdx;
+                        // Витягуємо ім'я файлу з URL
+                        existingUrls.push(w.querySelector('img').src);
+                    }
+                    globalIdx++;
+                });
+
+                variants.push({
+                    variantID: card.dataset.variantId ? +card.dataset.variantId : null,
+                    sku, price, stockQuantity: stock,
+                    attributeValues: attrValues,
+                    existingImageUrls: existingUrls,
+                    primaryImageIndex: primaryIdx
+                });
+            }
+
+            const productData = {
+                productID: editingProductId,
+                categoryID: catId,
+                name, technicalDescription: desc || null,
+                selectedAttributeIDs: attrIds,
+                variants
+            };
+
+            // Формуємо FormData
+            const fd = new FormData();
+            fd.append('productJson', JSON.stringify(productData));
+
+            // Додаємо файли з іменем "variant_{vi}_file_{fi}"
+            variants.forEach((v, vi) => {
+                const card = varCards[vi];
+                const newWraps = [...card.querySelectorAll(`#photoPreview-${card.dataset.variantIdx} .photo-thumb-wrap[data-is-new="1"]`)];
+                newWraps.forEach((w, fi) => {
+                    if (w._fileObj) fd.append(`variant_${vi}_file_${fi}`, w._fileObj);
+                });
+            });
+
+            // Відправка
+            const btn = document.getElementById('btnSaveProduct');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Збереження...';
+
+            try {
+                const res = await fetch('/Admin/SaveProduct', {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': getAntiforgeryToken() },
+                    body: fd
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+                    dtTable.ajax.reload(null, false);
+                    Swal.fire({ icon: 'success', title: 'Збережено!', timer: 1500, showConfirmButton: false });
+                } else {
+                    showError(json.message || 'Помилка збереження');
+                }
+            } catch {
+                showError('Помилка мережі');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save mr-1"></i> Зберегти';
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  ВИДАЛЕННЯ ТОВАРУ
+        // ════════════════════════════════════════════════════════════════════════
+        async function confirmDeleteProduct(productId) {
+            const res = await Swal.fire({
+                title: 'Видалити товар?',
+                html: 'Це видалить товар, <strong>всі варіанти та фото</strong>. Дію не можна скасувати.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Так, видалити',
+                cancelButtonText: 'Скасувати',
+                confirmButtonColor: '#dc3545'
+            });
+            if (!res.isConfirmed) return;
+
+            const resp = await fetch('/Admin/DeleteProduct', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': getAntiforgeryToken()
+                },
+                body: `id=${productId}`
+            });
+            const json = await resp.json();
+            if (json.success) {
+                dtTable.ajax.reload(null, false);
+                Swal.fire({ icon: 'success', title: 'Видалено!', timer: 1200, showConfirmButton: false });
+            } else {
+                showError(json.message);
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  HELPERS
+        // ════════════════════════════════════════════════════════════════════════
+        function switchTab(href) {
+            document.querySelector(`[href="${href}"]`)?.click();
+        }
+        function showError(msg) {
+            Swal.fire({ icon: 'error', title: 'Помилка', text: msg });
+        }
+        function escHtml(s) {
+            if (!s) return '';
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function formatPrice(p) {
+            return Number(p).toLocaleString('uk-UA', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+        function formatDate(d) {
+            if (!d) return '—';
+            return new Date(d).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+        function getAntiforgeryToken() {
+            return document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        }
+    </script>
+}

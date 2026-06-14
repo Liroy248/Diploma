@@ -1,0 +1,608 @@
+﻿/* ================================================================
+   checkout.css  —  ToXic shop  |  Оформлення замовлення
+================================================================ */
+
+.checkout-page {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 24px;
+}
+
+/* ── Двоколонковий лейаут ── */
+.checkout-wrap {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .checkout-wrap {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-summary-col {
+        order: -1;
+    }
+}
+
+/* ── Картка ── */
+.co-card {
+    background: var(--sh-nav-bg);
+    border: 1px solid var(--sh-border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.co-card--sticky {
+    position: sticky;
+    top: 80px;
+    margin-bottom: 0;
+}
+
+.co-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--sh-text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .co-card-title i {
+        color: var(--sh-accent);
+    }
+
+/* ── Форма ── */
+.co-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+@media (max-width: 600px) {
+    .co-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.co-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.co-field--wide {
+    grid-column: 1 / -1;
+}
+
+.co-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sh-text-muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.co-req {
+    color: #dc2626;
+}
+
+.co-input {
+    background: var(--sh-bg);
+    border: 1.5px solid var(--sh-border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: var(--sh-text);
+    outline: none;
+    transition: border-color .2s;
+    width: 100%;
+    font-family: inherit;
+}
+
+    .co-input:focus {
+        border-color: var(--sh-accent);
+    }
+
+.co-textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* ── Radio кнопки ── */
+.co-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+.co-radio-group--col {
+    flex-direction: column;
+    gap: 8px;
+}
+
+.co-radio {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1.5px solid var(--sh-border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--sh-text);
+    background: var(--sh-bg);
+    transition: border-color .15s, background .15s;
+    flex: 1;
+    min-width: 140px;
+}
+
+.co-radio-group--col .co-radio {
+    flex: none;
+}
+
+.co-radio:hover {
+    border-color: var(--sh-accent);
+}
+
+.co-radio.active {
+    border-color: var(--sh-accent);
+    background: var(--sh-nav-hover-bg);
+    color: var(--sh-accent);
+    font-weight: 600;
+}
+
+.co-radio i {
+    font-size: 16px;
+}
+
+/* ── Чекбокс ── */
+.co-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--sh-text);
+    user-select: none;
+}
+
+    .co-checkbox input {
+        display: none;
+    }
+
+.co-checkbox-box {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--sh-border);
+    border-radius: 6px;
+    background: var(--sh-bg);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .15s, background .15s;
+}
+
+.co-checkbox input:checked + .co-checkbox-box {
+    background: var(--sh-accent);
+    border-color: var(--sh-accent);
+}
+
+    .co-checkbox input:checked + .co-checkbox-box::after {
+        content: '';
+        width: 5px;
+        height: 9px;
+        border: 2px solid var(--sh-login-color);
+        border-top: none;
+        border-left: none;
+        transform: rotate(45deg) translateY(-1px);
+        display: block;
+    }
+
+/* ── Позиції кошика ── */
+.co-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--sh-border);
+}
+
+    .co-item:last-of-type {
+        border-bottom: none;
+    }
+
+.co-item-img {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--sh-icon-bg);
+    flex-shrink: 0;
+}
+
+.co-item-img--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--sh-text-muted);
+}
+
+.co-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.co-item-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sh-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.co-item-meta {
+    font-size: 11px;
+    color: var(--sh-text-muted);
+    margin-top: 2px;
+}
+
+.co-item-qty-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.co-qty-btn {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--sh-border);
+    border-radius: 6px;
+    background: var(--sh-icon-bg);
+    color: var(--sh-text);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .12s;
+}
+
+    .co-qty-btn:hover {
+        background: var(--sh-icon-hover-bg);
+        color: var(--sh-accent);
+    }
+
+.co-qty-val {
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 20px;
+    text-align: center;
+}
+
+.co-item-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.co-item-price {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sh-text);
+}
+
+.co-item-old {
+    font-size: 11px;
+    color: var(--sh-text-muted);
+    text-decoration: line-through;
+}
+
+.co-item-remove {
+    background: none;
+    border: none;
+    color: var(--sh-text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px;
+    transition: color .15s;
+}
+
+    .co-item-remove:hover {
+        color: #dc2626;
+    }
+
+/* ── Підсумок ── */
+.co-divider {
+    height: 1px;
+    background: var(--sh-border);
+    margin: 12px 0;
+}
+
+.co-summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--sh-text);
+    padding: 4px 0;
+}
+
+.co-summary-row--total {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--sh-text);
+    margin-top: 4px;
+}
+
+/* ── Кнопка оформлення ── */
+.co-submit-btn {
+    width: 100%;
+    height: 52px;
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity .15s;
+    text-decoration: none;
+}
+
+    .co-submit-btn:hover {
+        opacity: .88;
+    }
+
+    .co-submit-btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+.co-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border: 1.5px solid var(--sh-border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sh-text);
+    text-decoration: none;
+    transition: border-color .15s, color .15s;
+}
+
+    .co-btn-secondary:hover {
+        border-color: var(--sh-accent);
+        color: var(--sh-accent);
+    }
+
+/* ── Помилка / лоадер ── */
+.co-error {
+    background: rgba(220,38,38,.08);
+    border: 1px solid rgba(220,38,38,.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #dc2626;
+    margin-top: 10px;
+}
+
+.co-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--sh-text-muted);
+    font-size: 14px;
+    padding: 12px 0;
+}
+
+.co-empty {
+    text-align: center;
+    padding: 24px;
+    color: var(--sh-text-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+    .co-empty i {
+        font-size: 32px;
+        display: block;
+        margin-bottom: 8px;
+        opacity: .4;
+    }
+
+@keyframes co-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.co-spin {
+    animation: co-spin .8s linear infinite;
+    display: inline-block;
+}
+
+/* ════════════════════════════════════════════════════
+   СТОРІНКА УСПІХУ
+════════════════════════════════════════════════════ */
+.success-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.success-icon {
+    font-size: 72px;
+    color: var(--sh-accent);
+    margin-bottom: 16px;
+    line-height: 1;
+}
+
+.success-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--sh-text);
+    margin-bottom: 8px;
+}
+
+.success-number {
+    font-size: 16px;
+    color: var(--sh-text-muted);
+    margin-bottom: 6px;
+}
+
+    .success-number strong {
+        color: var(--sh-accent);
+    }
+
+.success-sub {
+    font-size: 14px;
+    color: var(--sh-text-muted);
+    margin-bottom: 28px;
+}
+
+.success-details {
+    text-align: left;
+}
+
+.success-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 24px;
+}
+
+@media (max-width: 600px) {
+    .success-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.success-detail-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--sh-text-muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 3px;
+}
+
+.success-detail-val {
+    font-size: 14px;
+    color: var(--sh-text);
+    font-weight: 500;
+}
+
+.success-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--sh-border);
+}
+
+    .success-item:last-of-type {
+        border-bottom: none;
+    }
+
+.success-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+    .success-actions .co-submit-btn {
+        width: auto;
+        padding: 0 32px;
+    }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    .checkout-page {
+        padding: 0 12px;
+        margin: 16px auto;
+    }
+}
+
+/* ── Збережені адреси ── */
+.co-address-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.co-address-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--sh-border);
+    border-radius: 10px;
+    cursor: pointer;
+    background: var(--sh-bg);
+    transition: border-color .15s, background .15s;
+    font-size: 13px;
+    color: var(--sh-text);
+}
+
+    .co-address-card:hover {
+        border-color: var(--sh-accent);
+    }
+
+    .co-address-card.active {
+        border-color: var(--sh-accent);
+        background: var(--sh-nav-hover-bg);
+    }
+
+    .co-address-card i {
+        color: var(--sh-accent);
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+.co-address-card-main {
+    font-weight: 500;
+}
+
+.co-address-card-badge {
+    font-size: 11px;
+    color: var(--sh-accent);
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.co-address-new-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1.5px dashed var(--sh-border);
+    border-radius: 10px;
+    background: none;
+    color: var(--sh-text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+}
+
+.co-address-new-btn:hover {
+    border-color: var(--sh-accent);
+    color: var(--sh-accent);
+}

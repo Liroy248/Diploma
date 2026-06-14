@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html lang="uk" id="htmlRoot">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ToXic Shop</title>
+
+    <meta name="user-authenticated" content="@User.Identity!.IsAuthenticated.ToString().ToLower()" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/inputmask@5.0.9/dist/inputmask.min.js"></script>
+    <!-- після site-header.js: -->
+    <link rel="stylesheet" href="~/css/site-header.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="~/css/site-footer.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="~/css/chat-widget.css" />
+    @await RenderSectionAsync("styles", required: false)
+
+    <script>
+        (function () {
+            var saved = localStorage.getItem('toxic-theme');
+            var system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            var theme = saved ?? system;
+            if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        })();
+    </script>
+</head>
+<body>
+
+    <partial name="~/Views/Partials/Header/Client/Header.cshtml" />
+
+    <main class="site-main">
+        @RenderBody()
+    </main>
+
+    <partial name="~/Views/Partials/Footer/Client/Footer.cshtml" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site-header.js" asp-append-version="true"></script>
+    <script src="~/js/chat-widget.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("scripts", required: false)
+</body>
+</html>

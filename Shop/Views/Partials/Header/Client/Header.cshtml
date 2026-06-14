@@ -1,0 +1,104 @@
+﻿<header class="site-header" id="siteHeader">
+    <div class="sh-inner">
+
+        <a href="/" class="sh-logo">
+            To<span>X</span>ic<span class="sh-logo-plain"> shop</span>
+        </a>
+
+        <div class="sh-search-wrap" id="searchWrap">
+            <div class="sh-search-box" id="searchBox">
+                <i class="bi bi-search sh-search-icon"></i>
+                <input type="text"
+                       id="siteSearchInput"
+                       class="sh-search-input"
+                       placeholder="Пошук товарів..."
+                       autocomplete="off"
+                       aria-label="Пошук">
+                <button class="sh-search-clear" id="searchClear" aria-label="Очистити" style="display:none">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="sh-search-dropdown" id="searchDropdown" style="display:none">
+                <div id="searchResults" class="sh-search-results"></div>
+            </div>
+        </div>
+
+        <div class="sh-actions">
+
+            <a href="/Shop/Contacts" class="sh-icon-btn" title="Контакти" aria-label="Контакти">
+                <i class="bi bi-telephone"></i>
+            </a>
+
+            <a href="/Cart" class="sh-icon-btn sh-cart-btn" title="Кошик" aria-label="Кошик">
+                <i class="bi bi-cart3"></i>
+                <span class="sh-cart-badge" id="cartBadge" style="display:none">0</span>
+            </a>
+
+            <button class="sh-icon-btn sh-theme-btn" id="themeToggle"
+                    aria-label="Перемкнути тему" title="Перемкнути тему">
+                <i class="bi bi-sun sh-icon-sun"></i>
+                <i class="bi bi-moon sh-icon-moon"></i>
+            </button>
+
+            <a href="/Auth/Login" class="sh-login-btn" style="display:none" id="btnLogin">
+                <i class="bi bi-person d-inline d-sm-none"></i>
+                <span class="d-none d-sm-inline">Увійти</span>
+            </a>
+
+            <a href="/Account/Profile" class="sh-icon-btn sh-profile-btn" style="display:none" id="btnProfile"
+               title="Профіль" aria-label="Профіль" style="display:none">
+                <i class="bi bi-person"></i>
+            </a>
+
+            <button class="sh-burger" id="burgerBtn" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+
+    <nav class="sh-nav" id="siteNav">
+        <div class="sh-nav-inner">
+
+            <div class="sh-catalog-wrap" id="catalogWrap">
+                <button class="sh-catalog-btn" id="catalogBtn" aria-expanded="false">
+                    <i class="bi bi-grid"></i>
+                    Каталог
+                    <i class="bi bi-chevron-down sh-catalog-arrow"></i>
+                </button>
+
+                <div class="sh-megamenu" id="megamenu" style="display:none">
+                    <div class="sh-mega-left" id="megaLeft">
+                        <div class="sh-mega-loading">
+                            <i class="bi bi-arrow-repeat sh-spin"></i>
+                        </div>
+                    </div>
+                    <div class="sh-mega-right" id="megaRight">
+                        <div class="sh-mega-hint">
+                            <i class="bi bi-arrow-left"></i>
+                            Оберіть категорію
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <a href="/" class="sh-nav-link sh-nav-link--active">Головна</a>
+            <a href="/Shop/Sales" class="sh-nav-link">Акції</a>
+            <a href="/Shop/New" class="sh-nav-link">Новинки</a>
+            <a href="/Shop/Delivery" class="sh-nav-link">Доставка</a>
+            <a href="/Shop/Contacts" class="sh-nav-link">Контакти</a>
+        </div>
+    </nav>
+
+    <div class="sh-mobile-menu" id="mobileMenu" style="display:none">
+        <nav class="sh-mobile-nav">
+            <a href="/" class="sh-mobile-link">Головна</a>
+            <a href="/Shop/Sales" class="sh-mobile-link">Акції</a>
+            <a href="/Shop/New" class="sh-mobile-link">Новинки</a>
+            <a href="/Shop/Delivery" class="sh-mobile-link">Доставка</a>
+            <a href="/Shop/Contacts" class="sh-mobile-link">Контакти</a>
+        </nav>
+        <div class="sh-mobile-cats" id="mobileCats"></div>
+    </div>
+</header>
+
+<div class="sh-overlay" id="menuOverlay" style="display:none"></div>

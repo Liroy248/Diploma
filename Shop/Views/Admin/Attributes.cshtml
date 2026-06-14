@@ -1,0 +1,580 @@
+﻿@{
+    ViewData["Title"] = "Атрибути";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/lib/datatables/css/dataTables.bootstrap4.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+    <style>
+        #attributesTable td {
+            vertical-align: middle;
+        }
+
+        .options-count-badge {
+            font-size: .85em;
+            cursor: pointer;
+        }
+
+            .options-count-badge:hover {
+                opacity: .8;
+            }
+    </style>
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Список атрибутів</h3>
+        <div class="card-tools">
+            <div class="d-flex flex-row text-nowrap gap-2">
+                <input type="text" id="attrSearch" class="form-control form-control-sm"
+                       placeholder="Пошук атрибуту..." autocomplete="off">
+                <button type="button" class="btn btn-sm btn-success" id="btnOpenCreateAttr">
+                    <i class="fas fa-plus mr-1"></i> Додати атрибут
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover table-striped mb-0" id="attributesTable" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Назва</th>
+                        <th style="width:130px">Фільтр каталогу</th>
+                        <th style="width:130px">На картці товару</th>
+                        <th style="width:120px">Опцій</th>
+                        <th style="width:80px">Дії</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="attrModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white py-2">
+                <h5 class="modal-title" id="attrModalTitle">Новий атрибут</h5>
+                <button type="button" class="close text-white" data-bs-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="attrId" value="">
+                <div class="form-group">
+                    <label>Назва <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="attrName" placeholder="Наприклад: Вага">
+                </div>
+                <div class="form-group mb-0">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="attrIsFilterable" checked>
+                        <label class="custom-control-label" for="attrIsFilterable">
+                            Використовувати у фільтрі каталогу
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group mb-0 mt-2">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="attrIsGrouping" checked>
+                        <label class="custom-control-label" for="attrIsGrouping">
+                            Показувати як перемикач на картці товару
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Скасувати</button>
+                <button type="button" class="btn btn-success btn-sm" id="btnSaveAttr">
+                    <i class="fas fa-save mr-1"></i> Зберегти
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="optionsModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white py-2">
+                <h5 class="modal-title">
+                    Опції атрибуту: <strong id="optionsModalAttrName"></strong>
+                </h5>
+                <button type="button" class="close text-white" data-bs-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" class="form-control" id="newOptionValue"
+                           placeholder="Нова опція, наприклад: 1 кг">
+                    <div class="input-group-append">
+                        <button class="btn btn-success" type="button" id="btnAddOption">
+                            <i class="fas fa-plus mr-1"></i> Додати
+                        </button>
+                    </div>
+                </div>
+                <table class="table table-sm table-hover table-striped mb-0" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Значення</th>
+                            <th style="width:80px">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="optionsTableBody">
+                        <tr>
+                            <td colspan="2" class="text-center text-muted py-3">
+                                <i class="fas fa-inbox mr-1"></i> Опцій немає
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Закрити</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editOptionModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white py-2">
+                <h5 class="modal-title">Редагування опції</h5>
+                <button type="button" class="close text-white" data-bs-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editOptionId">
+                <div class="form-group mb-0">
+                    <label>Значення <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="editOptionValue">
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Скасувати</button>
+                <button type="button" class="btn btn-info btn-sm" id="btnSaveEditOption">
+                    <i class="fas fa-save mr-1"></i> Зберегти
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        let dtAttrs = null;
+        let currentAttrId = null;
+        let currentAttrName = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initAttrTable();
+            bindEvents();
+        });
+
+        // ── DataTable ────────────────────────────────────────────────────────
+        function initAttrTable() {
+            dtAttrs = $('#attributesTable').DataTable({
+                processing: true,
+                serverSide: true,
+                autoWidth: false,
+                ajax: {
+                    url: '/Admin/GetAttributesList',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': getAntiforgeryToken() },
+                    data: d => { d.searchText = document.getElementById('attrSearch').value; return d; }
+                },
+                columns: [
+                    { data: 'name' },
+                    {
+                        data: 'isFilterable', orderable: false,
+                        render: v => v
+                            ? '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Так</span>'
+                            : '<span class="badge badge-secondary">Ні</span>'
+                    },
+                    {
+                        data: 'isGrouping', orderable: false,
+                        render: v => v
+                            ? '<span class="badge badge-primary"><i class="fas fa-check mr-1"></i>Так</span>'
+                            : '<span class="badge badge-secondary">Ні</span>'
+                    },
+                    {
+                        data: 'optionsCount', orderable: false,
+                        render: (c, _, row) =>
+                            `<span class="badge badge-info options-count-badge"
+                               onclick="openOptionsModal(${row.attributeID}, '${escHtml(row.name)}')">
+                            <i class="fas fa-list mr-1"></i>${c} опцій
+                         </span>` },
+                    {
+                        data: null, orderable: false, searchable: false,
+                        render: (_, __, row) =>
+                            `<div class="btn-group btn-group-sm">
+                           <button class="btn btn-info btn-edit-attr"
+                                   data-id="${row.attributeID}"
+                                   data-name="${escHtml(row.name)}"
+                                   data-filterable="${row.isFilterable}"
+                                   data-grouping="${row.isGrouping}"
+                                   title="Редагувати">
+                               <i class="fas fa-edit"></i>
+                           </button>
+                           <button class="btn btn-danger btn-delete-attr"
+                                   data-id="${row.attributeID}"
+                                   data-name="${escHtml(row.name)}"
+                                   title="Видалити">
+                               <i class="fas fa-trash"></i>
+                           </button>
+                         </div>` }
+                ],
+                order: [[0, 'asc']],
+                pageLength: 20,
+                searching: false,
+                language: {
+                    info: 'Показано з _START_ по _END_ з _TOTAL_',
+                    infoEmpty: 'Немає атрибутів',
+                    paginate: { first: '<<', last: '>>', next: '>', previous: '<' },
+                    emptyTable: 'Атрибутів не знайдено',
+                    processing: '<i class="fas fa-spinner fa-spin"></i> Завантаження...'
+                }
+            });
+
+            let t;
+            document.getElementById('attrSearch').addEventListener('input', function () {
+                clearTimeout(t);
+                t = setTimeout(() => dtAttrs.ajax.reload(), 350);
+            });
+        }
+
+        // ── Events ───────────────────────────────────────────────────────────
+        function bindEvents() {
+            document.getElementById('btnOpenCreateAttr').addEventListener('click', () => {
+                document.getElementById('attrId').value = '';
+                document.getElementById('attrName').value = '';
+                document.getElementById('attrIsFilterable').checked = true;
+                document.getElementById('attrIsGrouping').checked = true;
+                document.getElementById('attrModalTitle').textContent = 'Новий атрибут';
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('attrModal')).show();
+            });
+
+            document.getElementById('btnSaveAttr').addEventListener('click', saveAttribute);
+            document.getElementById('attrName').addEventListener('keydown', e => {
+                if (e.key === 'Enter') saveAttribute();
+            });
+
+            $('#attributesTable tbody').on('click', '.btn-edit-attr', function () {
+                document.getElementById('attrId').value = this.dataset.id;
+                document.getElementById('attrName').value = this.dataset.name;
+                document.getElementById('attrIsFilterable').checked = this.dataset.filterable === 'true';
+                document.getElementById('attrIsGrouping').checked = this.dataset.grouping === 'true';
+                document.getElementById('attrModalTitle').textContent = 'Редагування атрибуту';
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('attrModal')).show();
+            });
+
+            $('#attributesTable tbody').on('click', '.btn-delete-attr', function () {
+                deleteAttribute(+this.dataset.id, this.dataset.name);
+            });
+
+            document.getElementById('btnAddOption').addEventListener('click', addOption);
+            document.getElementById('newOptionValue').addEventListener('keydown', e => {
+                if (e.key === 'Enter') addOption();
+            });
+
+            document.getElementById('btnSaveEditOption').addEventListener('click', saveEditOption);
+            document.getElementById('editOptionValue').addEventListener('keydown', e => {
+                if (e.key === 'Enter') saveEditOption();
+            });
+        }
+
+        // ── Атрибути CRUD ────────────────────────────────────────────────────
+        async function saveAttribute() {
+            const id = document.getElementById('attrId').value;
+            const name = document.getElementById('attrName').value.trim();
+            const isFilterable = document.getElementById('attrIsFilterable').checked;
+            const isGrouping = document.getElementById('attrIsGrouping').checked;
+
+            if (!name) { showError('Введіть назву атрибуту'); return; }
+
+            if (id) {
+                const res = await Swal.fire({
+                    title: 'Перейменувати атрибут?',
+                    html: 'Атрибут буде перейменовано. Це вплине на відображення у всіх товарах.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Так, зберегти',
+                    cancelButtonText: 'Скасувати'
+                });
+                if (!res.isConfirmed) return;
+            }
+
+            const resp = await fetch('/Admin/SaveAttribute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiforgeryToken() },
+                body: JSON.stringify({ attributeID: id ? +id : null, name, isFilterable, isGrouping })
+            });
+            const json = await resp.json();
+
+            if (json.success) {
+                bootstrap.Modal.getInstance(document.getElementById('attrModal')).hide();
+                dtAttrs.ajax.reload(null, false);
+                Swal.fire({ icon: 'success', title: 'Збережено!', timer: 1200, showConfirmButton: false });
+            } else {
+                showError(json.message || 'Помилка збереження');
+            }
+        }
+
+        async function deleteAttribute(attrId, attrName) {
+            const checkResp = await fetch(`/Admin/CheckAttributeUsage?attributeId=${attrId}`);
+            const check = await checkResp.json();
+
+            if (check.usedInProducts?.length > 0) {
+                const productLinks = check.usedInProducts.map(p =>
+                    `<a href="/Admin/Products?name=${encodeURIComponent(p.name)}" target="_blank">${escHtml(p.name)}</a>`
+                ).join(', ');
+
+                const result = await Swal.fire({
+                    title: 'Неможливо видалити!',
+                    html: `Атрибут <strong>${escHtml(attrName)}</strong> використовується в товарах:<br>
+                            <div class="mt-2 text-left">${productLinks}</div>`,
+                    icon: 'error',
+                    showCancelButton: true,
+                    showDenyButton: true,
+                    confirmButtonText: 'Видалити атрибут у всіх товарів',
+                    denyButtonText: 'Скасувати операцію',
+                    cancelButtonText: 'Скасувати',
+                    confirmButtonColor: '#dc3545',
+                    denyButtonColor: '#6c757d'
+                });
+                if (!result.isConfirmed) return;
+
+                const confirm2 = await Swal.fire({
+                    title: 'Ви впевнені?',
+                    html: `Це видалить атрибут <strong>${escHtml(attrName)}</strong> і всі значення з варіантів. Дію не можна скасувати.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Так, видалити',
+                    cancelButtonText: 'Скасувати',
+                    confirmButtonColor: '#dc3545'
+                });
+                if (!confirm2.isConfirmed) return;
+            } else {
+                const res = await Swal.fire({
+                    title: 'Видалити атрибут?',
+                    html: `<strong>${escHtml(attrName)}</strong> буде видалено разом з усіма опціями.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Так, видалити',
+                    cancelButtonText: 'Скасувати',
+                    confirmButtonColor: '#dc3545'
+                });
+                if (!res.isConfirmed) return;
+            }
+
+            const resp = await fetch('/Admin/DeleteAttribute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiforgeryToken() },
+                body: JSON.stringify({ attributeID: attrId, forceDelete: true })
+            });
+            const json = await resp.json();
+
+            if (json.success) {
+                dtAttrs.ajax.reload(null, false);
+                Swal.fire({ icon: 'success', title: 'Видалено!', timer: 1200, showConfirmButton: false });
+            } else {
+                showError(json.message);
+            }
+        }
+
+        // ── Опції ────────────────────────────────────────────────────────────
+        async function openOptionsModal(attrId, attrName) {
+            currentAttrId = attrId;
+            currentAttrName = attrName;
+            document.getElementById('optionsModalAttrName').textContent = attrName;
+            document.getElementById('newOptionValue').value = '';
+            await reloadOptions();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('optionsModal')).show();
+        }
+
+        async function reloadOptions() {
+            const resp = await fetch(`/Admin/GetOptions?attributeId=${currentAttrId}`);
+            const options = await resp.json();
+            renderOptionsTable(options);
+        }
+
+        function renderOptionsTable(options) {
+            const tbody = document.getElementById('optionsTableBody');
+            tbody.innerHTML = '';
+
+            if (!options.length) {
+                tbody.innerHTML = `<tr>
+                    <td colspan="2" class="text-center text-muted py-3">
+                        <i class="fas fa-inbox mr-1"></i> Опцій немає
+                    </td></tr>`;
+                return;
+            }
+
+            options.forEach(opt => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${escHtml(opt.value)}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-info btn-edit-option"
+                                    data-id="${opt.optionID}" data-value="${escHtml(opt.value)}"
+                                    title="Редагувати">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-delete-option"
+                                    data-id="${opt.optionID}" data-value="${escHtml(opt.value)}"
+                                    title="Видалити">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>`;
+
+                tr.querySelector('.btn-edit-option').addEventListener('click', function () {
+                    document.getElementById('editOptionId').value = this.dataset.id;
+                    document.getElementById('editOptionValue').value = this.dataset.value;
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('editOptionModal')).show();
+                });
+                tr.querySelector('.btn-delete-option').addEventListener('click', function () {
+                    deleteOption(+this.dataset.id, this.dataset.value);
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function addOption() {
+            const val = document.getElementById('newOptionValue').value.trim();
+            if (!val) { showError('Введіть значення опції'); return; }
+
+            const resp = await fetch('/Admin/SaveOption', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiforgeryToken() },
+                body: JSON.stringify({ optionID: null, attributeID: currentAttrId, value: val })
+            });
+            const json = await resp.json();
+
+            if (json.success) {
+                document.getElementById('newOptionValue').value = '';
+                await reloadOptions();
+                dtAttrs.ajax.reload(null, false);
+            } else {
+                showError(json.message || 'Помилка');
+            }
+        }
+
+        async function saveEditOption() {
+            const id = +document.getElementById('editOptionId').value;
+            const val = document.getElementById('editOptionValue').value.trim();
+            if (!val) { showError('Введіть значення опції'); return; }
+
+            const checkResp = await fetch(`/Admin/CheckOptionUsage?optionId=${id}`);
+            const check = await checkResp.json();
+
+            if (check.usedInProducts?.length > 0) {
+                const productLinks = check.usedInProducts.map(p =>
+                    `<a href="/Admin/Products?name=${encodeURIComponent(p.name)}" target="_blank">${escHtml(p.name)}</a>`
+                ).join(', ');
+
+                await Swal.fire({
+                    title: 'Неможливо редагувати!',
+                    html: `Опція використовується в товарах:<br>
+                            <div class="mt-2 text-left small">${productLinks}</div>
+                            <div class="mt-2 text-muted small">Спочатку видаліть цю опцію з усіх варіантів товарів.</div>`,
+                    icon: 'error',
+                    confirmButtonText: 'Зрозуміло'
+                });
+                return;
+            }
+
+            const resp = await fetch('/Admin/SaveOption', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiforgeryToken() },
+                body: JSON.stringify({ optionID: id, attributeID: currentAttrId, value: val })
+            });
+            const json = await resp.json();
+
+            if (json.success) {
+                bootstrap.Modal.getInstance(document.getElementById('editOptionModal')).hide();
+                await reloadOptions();
+            } else {
+                showError(json.message || 'Помилка');
+            }
+        }
+
+        async function deleteOption(optionId, optionValue) {
+            const checkResp = await fetch(`/Admin/CheckOptionUsage?optionId=${optionId}`);
+            const check = await checkResp.json();
+
+            if (check.usedInProducts?.length > 0) {
+                const productLinks = check.usedInProducts.map(p =>
+                    `<a href="/Admin/Products?name=${encodeURIComponent(p.name)}" target="_blank">${escHtml(p.name)}</a>`
+                ).join(', ');
+
+                const result = await Swal.fire({
+                    title: 'Неможливо видалити!',
+                    html: `Опція <strong>${escHtml(optionValue)}</strong> використовується в товарах:<br>
+                            <div class="mt-2 text-left small">${productLinks}</div>`,
+                    icon: 'error',
+                    showCancelButton: true,
+                    showDenyButton: true,
+                    confirmButtonText: 'Видалити у всіх товарів',
+                    denyButtonText: 'Скасувати операцію',
+                    cancelButtonText: 'Скасувати',
+                    confirmButtonColor: '#dc3545',
+                    denyButtonColor: '#6c757d'
+                });
+                if (!result.isConfirmed) return;
+
+                const confirm2 = await Swal.fire({
+                    title: 'Ви впевнені?',
+                    html: `Це видалить опцію <strong>${escHtml(optionValue)}</strong> з усіх варіантів. Дію не можна скасувати.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Так, видалити',
+                    cancelButtonText: 'Скасувати',
+                    confirmButtonColor: '#dc3545'
+                });
+                if (!confirm2.isConfirmed) return;
+            } else {
+                const res = await Swal.fire({
+                    title: 'Видалити опцію?',
+                    html: `<strong>${escHtml(optionValue)}</strong> буде видалено.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Так, видалити',
+                    cancelButtonText: 'Скасувати',
+                    confirmButtonColor: '#dc3545'
+                });
+                if (!res.isConfirmed) return;
+            }
+
+            const resp = await fetch('/Admin/DeleteOption', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiforgeryToken() },
+                body: JSON.stringify({ optionID: optionId, forceDelete: true })
+            });
+            const json = await resp.json();
+
+            if (json.success) {
+                await reloadOptions();
+                dtAttrs.ajax.reload(null, false);
+                Swal.fire({ icon: 'success', title: 'Видалено!', timer: 1000, showConfirmButton: false });
+            } else {
+                showError(json.message);
+            }
+        }
+
+        // ── Helpers ──────────────────────────────────────────────────────────
+        function showError(msg) { Swal.fire({ icon: 'error', title: 'Помилка', text: msg }); }
+        function escHtml(s) {
+            if (!s) return '';
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function getAntiforgeryToken() {
+            return document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        }
+    </script>
+}

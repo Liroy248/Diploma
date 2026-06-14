@@ -1,0 +1,170 @@
+﻿@{
+    ViewData["Title"] = "ToXic Shop";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/css/product-card.css" />
+}
+
+<!--begin:BANNERS-->
+<div class="container py-3">
+    <partial name="~/Views/Partials/Promo/Banners.cshtml" />
+
+    <!--end:BANNERS-->
+    <!--begin:CATEGORIES-->
+    <partial name="~/Views/Partials/Components/CatsMosaic.cshtml" />
+    <!--begin:CATEGORIES-->
+
+    <div id="productSections">
+        <div class="products-section" id="sectionNew">
+            <div class="products-section-header">
+                <span class="products-section-title">Новинки</span>
+                <a href="/Shop/Search?sort=new" class="products-section-all">
+                    Показати всі <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="products-carousel" id="carouselNew">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <div class="pc-skeleton card border overflow-hidden flex-shrink-0">
+                        <div class="placeholder-glow"><span class="placeholder w-100 d-block" style="height:200px"></span></div>
+                        <div class="card-body d-flex flex-column gap-2 p-3">
+                            <span class="placeholder col-10 rounded"></span>
+                            <span class="placeholder col-7 rounded"></span>
+                            <span class="placeholder col-5 rounded" style="height:20px"></span>
+                            <span class="placeholder w-100 rounded" style="height:32px"></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="products-section" id="sectionHits">
+            <div class="products-section-header">
+                <span class="products-section-title">Хіти продажів</span>
+                <a href="/Shop/Search?sort=hits" class="products-section-all">
+                    Показати всі <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="products-carousel" id="carouselHits">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <div class="pc-skeleton card border overflow-hidden flex-shrink-0">
+                        <div class="placeholder-glow"><span class="placeholder w-100 d-block" style="height:200px"></span></div>
+                        <div class="card-body d-flex flex-column gap-2 p-3">
+                            <span class="placeholder col-10 rounded"></span>
+                            <span class="placeholder col-7 rounded"></span>
+                            <span class="placeholder col-5 rounded" style="height:20px"></span>
+                            <span class="placeholder w-100 rounded" style="height:32px"></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <a href="/Shop/Search?sort=sale" class="promo-banner">
+            <div>
+                <p class="promo-banner-title">Акції та знижки</p>
+                <p class="promo-banner-sub">Найкращі пропозиції тільки зараз</p>
+            </div>
+            <div class="promo-banner-accent">SALE</div>
+        </a>
+
+        <div class="products-section" id="sectionSale">
+            <div class="products-section-header">
+                <span class="products-section-title">Акції</span>
+                <a href="/Shop/Search?sort=sale" class="products-section-all">
+                    Показати всі <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="products-carousel" id="carouselSale">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <div class="pc-skeleton card border overflow-hidden flex-shrink-0">
+                        <div class="placeholder-glow"><span class="placeholder w-100 d-block" style="height:200px"></span></div>
+                        <div class="card-body d-flex flex-column gap-2 p-3">
+                            <span class="placeholder col-10 rounded"></span>
+                            <span class="placeholder col-7 rounded"></span>
+                            <span class="placeholder col-5 rounded" style="height:20px"></span>
+                            <span class="placeholder w-100 rounded" style="height:32px"></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div id="categorySections"></div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript" src="~/js/product-card.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+
+            function hide(id) {
+                var el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            }
+
+            function escH(s) {
+                if (!s) return '';
+                return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            // ── Новинки ──
+            try {
+                var r = await fetch('/Shop/GetNewProducts');
+                ProductCard.renderCarousel('carouselNew', await r.json());
+            } catch { hide('sectionNew'); }
+
+            // ── Хіти ──
+            try {
+                var r = await fetch('/Shop/GetHitProducts');
+                var hits = await r.json();
+                ProductCard.renderCarousel('carouselHits', hits);
+                if (!hits.length) hide('sectionHits');
+            } catch { hide('sectionHits'); }
+
+            // ── Акції ──
+            try {
+                var r = await fetch('/Shop/GetSaleProducts');
+                var sale = await r.json();
+                ProductCard.renderCarousel('carouselSale', sale);
+                if (!sale.length) hide('sectionSale');
+            } catch { hide('sectionSale'); }
+
+            // ── Каруселі по категоріях ──
+            try {
+                var r = await fetch('/Shop/GetCategoryProducts');
+                var cats = await r.json();
+                var container = document.getElementById('categorySections');
+
+                cats.forEach(function (cat) {
+                    if (!cat.products || !cat.products.length) return;
+
+                    var id = 'carousel-cat-' + cat.categoryID;
+                    var sec = document.createElement('div');
+                    sec.className = 'products-section';
+                    sec.innerHTML =
+                        '<div class="products-section-header">' +
+                        '<span class="products-section-title">' + escH(cat.categoryName) + '</span>' +
+                        '<a href="/Shop/Category/' + cat.categoryID + '" class="products-section-all">' +
+                        'Показати всі <i class="bi bi-arrow-right"></i>' +
+                        '</a>' +
+                        '</div>' +
+                        '<div class="products-carousel" id="' + id + '">' +
+                        Array(Math.min(cat.products.length, 6)).fill(ProductCard.skeleton()).join('') +
+                        '</div>';
+                    container.appendChild(sec);
+
+                    ProductCard.renderCarousel(id, cat.products);
+                });
+            } catch { /* тихо */ }
+
+        });
+    </script>
+}

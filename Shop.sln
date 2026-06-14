@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36401.2
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shop", "Shop\Shop.csproj", "{4025A48E-3015-4071-AB8B-DBFA7E45AD96}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ToXic Shop AI", "ToXic Shop AI\ToXic Shop AI.csproj", "{B05FEDF4-0ADC-4046-AA51-F9A3A90180C9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ToxicBot", "ToxicBot\ToxicBot.csproj", "{E9DEA8B7-47DE-416D-8EC2-8F252BF40E8F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4025A48E-3015-4071-AB8B-DBFA7E45AD96}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4025A48E-3015-4071-AB8B-DBFA7E45AD96}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4025A48E-3015-4071-AB8B-DBFA7E45AD96}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4025A48E-3015-4071-AB8B-DBFA7E45AD96}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B05FEDF4-0ADC-4046-AA51-F9A3A90180C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B05FEDF4-0ADC-4046-AA51-F9A3A90180C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B05FEDF4-0ADC-4046-AA51-F9A3A90180C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B05FEDF4-0ADC-4046-AA51-F9A3A90180C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E9DEA8B7-47DE-416D-8EC2-8F252BF40E8F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E9DEA8B7-47DE-416D-8EC2-8F252BF40E8F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E9DEA8B7-47DE-416D-8EC2-8F252BF40E8F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E9DEA8B7-47DE-416D-8EC2-8F252BF40E8F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4D86AC1A-6A9B-4B35-812A-49D0B4371D0D}
+	EndGlobalSection
+EndGlobal

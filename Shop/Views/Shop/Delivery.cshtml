@@ -1,0 +1,58 @@
+﻿@{
+    ViewData["Title"] = "Доставка та оплата";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="max-width:860px;margin:32px auto;padding:0 24px">
+
+    <h1 style="font-size:26px;font-weight:800;color:var(--sh-text);margin-bottom:24px">
+        Доставка та оплата
+    </h1>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+
+        <div style="background:var(--sh-nav-bg);border:1px solid var(--sh-border);border-radius:14px;padding:24px">
+            <h2 style="font-size:17px;font-weight:700;color:var(--sh-text);margin:0 0 12px;display:flex;align-items:center;gap:8px">
+                <i class="bi bi-box-seam" style="color:var(--sh-accent)"></i> Нова Пошта
+            </h2>
+            <p style="font-size:14px;color:var(--sh-text-muted);line-height:1.7;margin:0">
+                Доставка до відділень і поштоматів Нової Пошти по всій Україні.<br>
+                Також доступна адресна доставка кур'єром.<br>
+                Термін доставки: <strong style="color:var(--sh-text)">1–3 робочі дні</strong>.<br>
+                Вартість доставки розраховується згідно тарифів Нової Пошти.
+            </p>
+        </div>
+
+        <div style="background:var(--sh-nav-bg);border:1px solid var(--sh-border);border-radius:14px;padding:24px">
+            <h2 style="font-size:17px;font-weight:700;color:var(--sh-text);margin:0 0 12px;display:flex;align-items:center;gap:8px">
+                <i class="bi bi-mailbox" style="color:var(--sh-accent)"></i> Укрпошта
+            </h2>
+            <p style="font-size:14px;color:var(--sh-text-muted);line-height:1.7;margin:0">
+                Доставка до відділень Укрпошти або за адресою.<br>
+                Термін доставки: <strong style="color:var(--sh-text)">3–7 робочих днів</strong>.<br>
+                Вартість доставки розраховується згідно тарифів Укрпошти.
+            </p>
+        </div>
+
+        <div style="background:var(--sh-nav-bg);border:1px solid var(--sh-border);border-radius:14px;padding:24px">
+            <h2 style="font-size:17px;font-weight:700;color:var(--sh-text);margin:0 0 12px;display:flex;align-items:center;gap:8px">
+                <i class="bi bi-credit-card" style="color:var(--sh-accent)"></i> Оплата
+            </h2>
+            <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sh-text-muted)">
+                    <i class="bi bi-cash" style="color:var(--sh-accent);font-size:18px"></i>
+                    <span><strong style="color:var(--sh-text)">Оплата при отриманні</strong> — готівкою або карткою на відділенні</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sh-text-muted)">
+                    <i class="bi bi-truck" style="color:var(--sh-accent);font-size:18px"></i>
+                    <span><strong style="color:var(--sh-text)">Накладений платіж</strong> — оплата при отриманні через службу доставки</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sh-text-muted)">
+                    <i class="bi bi-phone" style="color:var(--sh-accent);font-size:18px"></i>
+                    <span><strong style="color:var(--sh-text)">LiqPay</strong> — онлайн оплата карткою</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

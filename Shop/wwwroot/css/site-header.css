@@ -1,0 +1,1258 @@
+﻿/* ================================================================
+   site-header.css  —  ToXic shop  |  Style B (dark/light)
+   ================================================================ */
+
+/* ── CSS змінні: світла тема ── */
+/* site-header.css */
+#btnLogin {
+    display: none;
+}
+/* JS покаже якщо треба */
+#btnProfile {
+    display: none;
+}
+/* JS покаже якщо треба */
+:root {
+    --sh-bg: #ffffff;
+    --sh-border: #e5e7eb;
+    --sh-nav-bg: #f9fafb;
+    --sh-nav-border: #f3f4f6;
+    --sh-text: #111111;
+    --sh-text-muted: #6b7280;
+    --sh-accent: #65a30d; /* lime-700 */
+    --sh-accent-hover: #4d7c0f;
+    --sh-search-border: #e5e7eb;
+    --sh-search-focus: #65a30d;
+    --sh-icon-bg: #f3f4f6;
+    --sh-icon-color: #374151;
+    --sh-icon-hover-bg: #e5e7eb;
+    --sh-nav-link: #374151;
+    --sh-nav-active: #65a30d;
+    --sh-nav-hover-bg: #f0fdf4;
+    --sh-nav-hover-color: #65a30d;
+    --sh-login-bg: #65a30d;
+    --sh-login-color: #ffffff;
+    --sh-mega-bg: #ffffff;
+    --sh-mega-border: #e5e7eb;
+    --sh-mega-left-bg: #f9fafb;
+    --sh-mega-item: #374151;
+    --sh-mega-item-hover: #f0fdf4;
+    --sh-mega-active-bg: #f0fdf4;
+    --sh-mega-active-col: #65a30d;
+    --sh-sub-item: #4b5563;
+    --sh-sub-hover: #65a30d;
+    --sh-badge-bg: #65a30d;
+    --sh-badge-color: #ffffff;
+    --sh-mobile-bg: #ffffff;
+    --sh-overlay: rgba(0,0,0,.35);
+    --sh-search-drop-bg: #ffffff;
+    --sh-search-drop-brd: #e5e7eb;
+    --sh-result-hover: #f9fafb;
+}
+
+/* ── CSS змінні: темна тема ── */
+[data-theme="dark"] {
+    --sh-bg: #0f0f0f;
+    --sh-border: #1f1f1f;
+    --sh-nav-bg: #0a0a0a;
+    --sh-nav-border: #1a1a1a;
+    --sh-text: #f3f4f6;
+    --sh-text-muted: #9ca3af;
+    --sh-accent: #a3e635;
+    --sh-accent-hover: #bef264;
+    --sh-search-border: #2a2a2a;
+    --sh-search-focus: #a3e635;
+    --sh-icon-bg: #1a1a1a;
+    --sh-icon-color: #d1d5db;
+    --sh-icon-hover-bg: #2a2a2a;
+    --sh-nav-link: #9ca3af;
+    --sh-nav-active: #a3e635;
+    --sh-nav-hover-bg: #1a1a1a;
+    --sh-nav-hover-color: #a3e635;
+    --sh-login-bg: #a3e635;
+    --sh-login-color: #0f0f0f;
+    --sh-mega-bg: #0f0f0f;
+    --sh-mega-border: #2a2a2a;
+    --sh-mega-left-bg: #0a0a0a;
+    --sh-mega-item: #9ca3af;
+    --sh-mega-item-hover: #1a1a1a;
+    --sh-mega-active-bg: #1a1a1a;
+    --sh-mega-active-col: #a3e635;
+    --sh-sub-item: #9ca3af;
+    --sh-sub-hover: #a3e635;
+    --sh-badge-bg: #a3e635;
+    --sh-badge-color: #0f0f0f;
+    --sh-mobile-bg: #0f0f0f;
+    --sh-overlay: rgba(0,0,0,.65);
+    --sh-search-drop-bg: #0f0f0f;
+    --sh-search-drop-brd: #2a2a2a;
+    --sh-result-hover: #1a1a1a;
+}
+
+/* ── Base ── */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--sh-bg);
+    border-bottom: 1px solid var(--sh-border);
+    transition: background .2s, border-color .2s;
+}
+
+.sh-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px;
+    height: 64px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ── Логотип ── */
+.sh-logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    color: var(--sh-accent);
+    text-decoration: none;
+    white-space: nowrap;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.sh-logo-plain {
+    color: var(--sh-text);
+    font-weight: 400;
+}
+
+.sh-logo:hover {
+    opacity: .85;
+}
+
+/* ── Пошук ── */
+.sh-search-wrap {
+    flex: 1;
+    max-width: 520px;
+    position: relative;
+}
+
+.sh-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid var(--sh-search-border);
+    border-radius: 10px;
+    padding: 0 12px;
+    height: 40px;
+    background: transparent;
+    transition: border-color .2s;
+}
+
+    .sh-search-box:focus-within {
+        border-color: var(--sh-search-focus);
+    }
+
+.sh-search-icon {
+    font-size: 18px;
+    color: var(--sh-text-muted);
+    flex-shrink: 0;
+}
+
+.sh-search-input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    color: var(--sh-text);
+    width: 100%;
+}
+
+    .sh-search-input::placeholder {
+        color: var(--sh-text-muted);
+    }
+
+.sh-search-clear {
+    background: none;
+    border: none;
+    color: var(--sh-text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+    .sh-search-clear:hover {
+        color: var(--sh-text);
+    }
+
+/* Dropdown результатів */
+.sh-search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--sh-search-drop-bg);
+    border: 1px solid var(--sh-search-drop-brd);
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 200;
+    box-shadow: 0 4px 24px rgba(0,0,0,.08);
+}
+
+.sh-search-results {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.sh-result-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--sh-text);
+    transition: background .12s;
+}
+
+    .sh-result-item:hover {
+        background: var(--sh-result-hover);
+    }
+
+.sh-result-img {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+    background: var(--sh-icon-bg);
+}
+
+.sh-result-img-placeholder {
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
+    background: var(--sh-icon-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sh-text-muted);
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.sh-result-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--sh-text);
+    line-height: 1.3;
+}
+
+.sh-result-cat {
+    font-size: 12px;
+    color: var(--sh-text-muted);
+    margin-top: 2px;
+}
+
+.sh-result-price {
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sh-accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sh-result-empty {
+    padding: 20px 14px;
+    font-size: 14px;
+    color: var(--sh-text-muted);
+    text-align: center;
+}
+
+.sh-result-all {
+    display: block;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sh-accent);
+    text-align: center;
+    border-top: 1px solid var(--sh-search-drop-brd);
+    text-decoration: none;
+    transition: background .12s;
+}
+
+    .sh-result-all:hover {
+        background: var(--sh-result-hover);
+    }
+
+/* ── Actions ── */
+.sh-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.sh-icon-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sh-icon-bg);
+    color: var(--sh-icon-color);
+    cursor: pointer;
+    border: none;
+    font-size: 20px;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+    flex-shrink: 0;
+}
+
+    .sh-icon-btn:hover {
+        background: var(--sh-icon-hover-bg);
+        color: var(--sh-text);
+    }
+
+.sh-cart-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: var(--sh-badge-bg);
+    color: var(--sh-badge-color);
+    font-size: 9px;
+    font-weight: 800;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.sh-login-btn {
+    background: var(--sh-login-bg);
+    color: var(--sh-login-color);
+    border: none;
+    border-radius: 10px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    transition: opacity .15s;
+    flex-shrink: 0;
+}
+
+    .sh-login-btn:hover {
+        opacity: .88;
+    }
+
+/* Іконки теми */
+.sh-icon-sun, .sh-icon-moon {
+    display: none;
+}
+
+:root:not([data-theme="dark"]) .sh-icon-sun {
+    display: inline;
+}
+
+[data-theme="dark"] .sh-icon-moon {
+    display: inline;
+}
+
+/* Бургер */
+.sh-burger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--sh-icon-bg);
+    border: none;
+    cursor: pointer;
+    padding: 0 10px;
+    flex-shrink: 0;
+}
+
+    .sh-burger span {
+        display: block;
+        height: 2px;
+        background: var(--sh-icon-color);
+        border-radius: 2px;
+        transition: transform .2s, opacity .2s;
+    }
+
+    .sh-burger.open span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .sh-burger.open span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .sh-burger.open span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+/* ── Навігація ── */
+.sh-nav {
+    background: var(--sh-nav-bg);
+    border-top: 1px solid var(--sh-nav-border);
+    transition: background .2s, border-color .2s;
+}
+
+.sh-nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 24px;
+    height: 42px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.sh-nav-link {
+    font-size: 13px;
+    color: var(--sh-nav-link);
+    padding: 4px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .12s, color .12s;
+}
+
+    .sh-nav-link:hover {
+        background: var(--sh-nav-hover-bg);
+        color: var(--sh-nav-hover-color);
+    }
+
+.sh-nav-link--active {
+    color: var(--sh-nav-active);
+    font-weight: 600;
+}
+
+/* ── Catalog button ── */
+.sh-catalog-wrap {
+    position: relative;
+    margin-right: 8px;
+}
+
+.sh-catalog-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+}
+
+    .sh-catalog-btn:hover {
+        background: var(--sh-accent-hover);
+    }
+
+    .sh-catalog-btn .ki-outline {
+        font-size: 17px;
+    }
+
+.sh-catalog-arrow {
+    font-size: 13px !important;
+    transition: transform .2s;
+}
+
+.sh-catalog-btn[aria-expanded="true"] .sh-catalog-arrow {
+    transform: rotate(180deg);
+}
+
+/* ── Мегаменю ── */
+.sh-megamenu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 600px;
+    background: var(--sh-mega-bg);
+    border: 1px solid var(--sh-mega-border);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 300;
+    display: flex;
+    box-shadow: 0 8px 32px rgba(0,0,0,.12);
+}
+
+.sh-mega-left {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--sh-mega-left-bg);
+    border-right: 1px solid var(--sh-mega-border);
+    padding: 8px 0;
+    overflow-y: auto;
+    max-height: 400px;
+}
+
+.sh-mega-right {
+    flex: 1;
+    padding: 12px 16px;
+    overflow-y: auto;
+    max-height: 400px;
+}
+
+.sh-mega-cat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    font-size: 14px;
+    color: var(--sh-mega-item);
+    cursor: pointer;
+    transition: background .12s, color .12s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    gap: 8px;
+}
+
+    .sh-mega-cat-item:hover,
+    .sh-mega-cat-item.active {
+        background: var(--sh-mega-active-bg);
+        color: var(--sh-mega-active-col);
+    }
+
+    .sh-mega-cat-item .ki-outline {
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+.sh-mega-cat-name {
+    flex: 1;
+    font-weight: 500;
+}
+
+.sh-mega-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--sh-text-muted);
+    font-size: 13px;
+    padding: 20px 0;
+}
+
+.sh-mega-sub-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sh-text-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 10px;
+}
+
+.sh-mega-sub-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.sh-mega-sub-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--sh-sub-item);
+    text-decoration: none;
+    transition: background .12s, color .12s;
+}
+
+    .sh-mega-sub-item:hover {
+        color: var(--sh-sub-hover);
+        background: var(--sh-mega-item-hover);
+    }
+
+    .sh-mega-sub-item .ki-outline {
+        font-size: 15px;
+    }
+
+.sh-mega-loading {
+    padding: 20px;
+    text-align: center;
+    color: var(--sh-text-muted);
+}
+
+/* ── Overlay ── */
+.sh-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--sh-overlay);
+    z-index: 299;
+    animation: fadeIn .15s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+/* ── Мобільне меню ── */
+.sh-mobile-menu {
+    background: var(--sh-mobile-bg);
+    border-top: 1px solid var(--sh-nav-border);
+    padding: 12px 24px 16px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.sh-mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+}
+
+.sh-mobile-link {
+    font-size: 15px;
+    color: var(--sh-nav-link);
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background .12s, color .12s;
+}
+
+    .sh-mobile-link:hover {
+        background: var(--sh-nav-hover-bg);
+        color: var(--sh-nav-hover-color);
+    }
+
+.sh-mobile-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sh-mobile-cat {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sh-text);
+    padding: 8px 12px 4px;
+}
+
+.sh-mobile-sub {
+    display: flex;
+    flex-direction: column;
+}
+
+    .sh-mobile-sub a {
+        font-size: 14px;
+        color: var(--sh-sub-item);
+        padding: 8px 12px 8px 28px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background .12s, color .12s;
+    }
+
+        .sh-mobile-sub a:hover {
+            background: var(--sh-nav-hover-bg);
+            color: var(--sh-sub-hover);
+        }
+
+/* ── Spinner ── */
+.sh-spin {
+    animation: spin .8s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .sh-search-wrap {
+        display: none;
+    }
+
+    .sh-burger {
+        display: flex;
+    }
+
+    .sh-login-btn {
+        display: none;
+    }
+
+    .sh-nav {
+        display: none;
+    }
+
+    .sh-megamenu {
+        width: calc(100vw - 24px);
+        left: -100px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sh-inner {
+        padding: 0 16px;
+    }
+}
+
+
+
+/*card dropdown*/
+/* ================================================================
+   cart-dropdown.css — ToXic shop
+================================================================ */
+
+.sh-cart-wrap {
+    position: relative;
+}
+
+/* ── Dropdown ── */
+.sh-cart-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 360px;
+    background: var(--sh-search-drop-bg);
+    border: 1px solid var(--sh-search-drop-brd);
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.14);
+    z-index: 500;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    /* Фіксована максимальна висота — запобігає стрибкам */
+    max-height: calc(100vh - 120px);
+}
+
+[data-theme="dark"] .sh-cart-dropdown {
+    box-shadow: 0 8px 32px rgba(0,0,0,.55);
+}
+
+.sh-cart-dropdown.is-open {
+    display: flex;
+}
+
+/* ── Шапка ── */
+.sh-cart-drop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--sh-border);
+    flex-shrink: 0;
+}
+
+.sh-cart-drop-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sh-text);
+}
+
+.sh-cart-drop-count {
+    font-size: 12px;
+    color: var(--sh-text-muted);
+}
+
+/* ── Список ── */
+.sh-cart-drop-list {
+    overflow-y: auto;
+    /* Фіксована висота — список не змінює розмір dropdown при зміні кількості */
+    min-height: 120px;
+    max-height: 370px;
+    flex-shrink: 0;
+}
+
+.sh-cart-drop-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sh-cart-drop-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sh-cart-drop-list::-webkit-scrollbar-thumb {
+    background: var(--sh-border);
+    border-radius: 4px;
+}
+
+/* ── Рядок товару ── */
+.sh-cart-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    transition: background .12s;
+    /* Фіксована висота рядка — ключ до відсутності стрибків */
+    min-height: 72px;
+}
+
+    .sh-cart-item:hover {
+        background: var(--sh-result-hover);
+    }
+
+    .sh-cart-item + .sh-cart-item {
+        border-top: 1px solid var(--sh-border);
+    }
+
+.sh-cart-item-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--sh-icon-bg);
+}
+
+.sh-cart-item-img-placeholder {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: var(--sh-icon-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sh-text-muted);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.sh-cart-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.sh-cart-item-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sh-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sh-cart-item-meta {
+    font-size: 11px;
+    color: var(--sh-text-muted);
+    margin-top: 2px;
+    margin-bottom: 5px;
+}
+
+/* Кількість */
+.sh-cart-item-qty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sh-cart-qty-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--sh-border);
+    background: var(--sh-icon-bg);
+    color: var(--sh-text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    padding: 0;
+    transition: background .12s, border-color .12s, color .12s;
+    flex-shrink: 0;
+}
+
+    .sh-cart-qty-btn:hover {
+        background: var(--sh-icon-hover-bg);
+        border-color: var(--sh-accent);
+        color: var(--sh-accent);
+    }
+
+.sh-cart-qty-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sh-text);
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Права частина: ціна + видалити */
+.sh-cart-item-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.sh-cart-item-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sh-accent);
+    white-space: nowrap;
+}
+
+.sh-cart-item-old {
+    font-size: 11px;
+    color: var(--sh-text-muted);
+    text-decoration: line-through;
+    white-space: nowrap;
+}
+
+.sh-cart-item-remove {
+    background: none;
+    border: none;
+    color: var(--sh-text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 3px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    transition: color .12s, background .12s;
+    margin-top: 2px;
+}
+
+    .sh-cart-item-remove:hover {
+        color: #dc2626;
+        background: rgba(220,38,38,.08);
+    }
+
+/* ── Порожній / завантаження ── */
+.sh-cart-empty,
+.sh-cart-loading {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--sh-text-muted);
+    font-size: 13px;
+}
+
+    .sh-cart-empty i {
+        font-size: 36px;
+        display: block;
+        margin-bottom: 8px;
+        opacity: .4;
+    }
+
+/* ── Футер ── */
+.sh-cart-drop-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--sh-border);
+    flex-shrink: 0;
+}
+
+.sh-cart-drop-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.sh-cart-drop-total-label {
+    font-size: 13px;
+    color: var(--sh-text-muted);
+}
+
+.sh-cart-drop-total-sum {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--sh-text);
+}
+
+.sh-cart-drop-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity .15s;
+}
+
+    .sh-cart-drop-btn:hover {
+        opacity: .88;
+        color: var(--sh-login-color);
+    }
+
+/* ── Мобайл ── */
+/* На малих екранах — dropdown як bottom sheet */
+@media (max-width: 575px) {
+    .sh-cart-dropdown {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        border-radius: 20px 20px 0 0;
+        max-height: 85vh;
+        box-shadow: 0 -4px 32px rgba(0,0,0,.2);
+        border-bottom: none;
+        transition: transform 0.25s ease;
+    }
+
+    [data-theme="dark"] .sh-cart-dropdown {
+        box-shadow: 0 -4px 32px rgba(0,0,0,.6);
+    }
+
+    /* Ручка зверху */
+    .sh-cart-drop-header::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--sh-border);
+    }
+
+    .sh-cart-drop-header {
+        position: relative;
+        padding-top: 20px;
+    }
+
+    .sh-cart-drop-list {
+        max-height: 33vh;
+    }
+}
+
+
+/* AccountDropdown */
+/* ================================================================
+   profile-dropdown.css — ToXic shop
+================================================================ */
+
+.sh-profile-wrap {
+    position: relative;
+}
+
+/* ── Кнопка профілю (замінює sh-profile-btn) ── */
+.sh-profile-toggle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sh-icon-bg);
+    color: var(--sh-icon-color);
+    cursor: pointer;
+    border: none;
+    font-size: 20px;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+    flex-shrink: 0;
+}
+
+    .sh-profile-toggle:hover {
+        background: var(--sh-icon-hover-bg);
+        color: var(--sh-text);
+    }
+
+    /* Зелена крапка — індикатор "авторизований" */
+    .sh-profile-toggle::after {
+        content: '';
+        position: absolute;
+        bottom: 6px;
+        right: 6px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--sh-accent);
+        border: 1.5px solid var(--sh-bg);
+    }
+
+/* ── Dropdown ── */
+.sh-profile-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 260px;
+    background: var(--sh-search-drop-bg);
+    border: 1px solid var(--sh-search-drop-brd);
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.14);
+    z-index: 500;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+[data-theme="dark"] .sh-profile-dropdown {
+    box-shadow: 0 8px 32px rgba(0,0,0,.55);
+}
+
+.sh-profile-dropdown.is-open {
+    display: flex;
+}
+
+/* ── Шапка dropdown — аватар + ім'я ── */
+.sh-pd-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid var(--sh-border);
+}
+
+.sh-pd-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sh-accent) 0%, color-mix(in srgb, var(--sh-accent) 60%, #000) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--sh-login-color);
+    flex-shrink: 0;
+    letter-spacing: -0.5px;
+}
+
+.sh-pd-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.sh-pd-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sh-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sh-pd-email {
+    font-size: 11px;
+    color: var(--sh-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+}
+
+/* ── Меню ── */
+.sh-pd-menu {
+    padding: 6px 0;
+}
+
+.sh-pd-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--sh-text);
+    text-decoration: none;
+    transition: background .12s, color .12s;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+}
+
+    .sh-pd-item:hover {
+        background: var(--sh-result-hover);
+        color: var(--sh-accent);
+    }
+
+    .sh-pd-item .bi {
+        font-size: 16px;
+        color: var(--sh-text-muted);
+        flex-shrink: 0;
+        transition: color .12s;
+    }
+
+    .sh-pd-item:hover .bi {
+        color: var(--sh-accent);
+    }
+
+.sh-pd-item--danger {
+    color: #dc2626;
+}
+
+    .sh-pd-item--danger .bi {
+        color: #dc2626;
+    }
+
+    .sh-pd-item--danger:hover {
+        background: rgba(220,38,38,.06);
+        color: #dc2626;
+    }
+
+.sh-pd-divider {
+    height: 1px;
+    background: var(--sh-border);
+    margin: 4px 0;
+}
+
+/* ── Мобайл: bottom sheet ── */
+@media (max-width: 575px) {
+    .sh-profile-dropdown {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+        box-shadow: 0 -4px 32px rgba(0,0,0,.2);
+    }
+
+    .sh-pd-header::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--sh-border);
+    }
+
+    .sh-pd-header {
+        position: relative;
+        padding-top: 20px;
+    }
+}

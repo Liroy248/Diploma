@@ -1,0 +1,775 @@
+﻿@model Shop.Data.Models.User
+@{
+    ViewData["Title"] = "Мій профіль";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var fullName = string.Join(" ", new[] { Model.FirstName, Model.LastName }
+        .Where(s => !string.IsNullOrEmpty(s)));
+    var initials = string.Concat(
+        Model.FirstName?.Length > 0 ? Model.FirstName[0].ToString() : "",
+        Model.LastName?.Length > 0 ? Model.LastName[0].ToString() : ""
+    ).ToUpper();
+    if (string.IsNullOrEmpty(initials)) initials = "?";
+    var activeTab = ViewBag.ActiveTab as string ?? "profile";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+}
+
+<div class="container py-4">
+    <div class="acc-layout">
+
+        <aside class="acc-sidebar">
+            <div class="acc-avatar-wrap">
+                <div class="acc-avatar">@initials</div>
+                <div class="acc-avatar-info">
+                    <div class="acc-avatar-name">@(string.IsNullOrEmpty(fullName) ? "Користувач" : fullName)</div>
+                    <div class="acc-avatar-since">З нами з @Model.CreatedAt.ToString("MMMM yyyy")</div>
+                </div>
+            </div>
+            <nav class="acc-nav">
+                <button class="acc-nav-item @(activeTab=="profile"?"acc-nav-item--active":"")" onclick="switchTab('profile')">
+                    <i class="bi bi-person"></i> Профіль
+                </button>
+                <button class="acc-nav-item @(activeTab=="pets"?"acc-nav-item--active":"")" onclick="switchTab('pets')">
+                    <i class="bi bi-heart"></i> Мої улюбленці
+                </button>
+                <button class="acc-nav-item @(activeTab=="orders"?"acc-nav-item--active":"")" onclick="switchTab('orders')">
+                    <i class="bi bi-bag"></i> Замовлення
+                </button>
+                <button class="acc-nav-item @(activeTab=="addresses"?"acc-nav-item--active":"")" onclick="switchTab('addresses')">
+                    <i class="bi bi-geo-alt"></i> Адреси доставки
+                </button>
+                <button class="acc-nav-item @(activeTab=="security"?"acc-nav-item--active":"")" onclick="switchTab('security')">
+                    <i class="bi bi-shield-lock"></i> Безпека
+                </button>
+                <div class="acc-nav-divider"></div>
+                <form method="post" action="/Auth/Logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="acc-nav-item acc-nav-item--danger">
+                        <i class="bi bi-box-arrow-right"></i> Вийти
+                    </button>
+                </form>
+            </nav>
+        </aside>
+
+        <main class="acc-main">
+
+            <div class="acc-tab" id="tab-profile">
+                <div class="acc-card">
+                    <div class="acc-card-header"><h2 class="acc-card-title">Особисті дані</h2></div>
+                    <div class="acc-card-body">
+                        <div class="acc-form-grid">
+                            <div class="acc-form-group">
+                                <label class="acc-label">Ім'я</label>
+                                <input type="text" id="fFirstName" class="acc-input" value="@Model.FirstName" placeholder="Введіть ім'я">
+                            </div>
+                            <div class="acc-form-group">
+                                <label class="acc-label">Прізвище</label>
+                                <input type="text" id="fLastName" class="acc-input" value="@Model.LastName" placeholder="Введіть прізвище">
+                            </div>
+                        </div>
+                        <div class="acc-card-footer">
+                            <button class="acc-btn-save" onclick="saveProfile()"><i class="bi bi-check-lg"></i> Зберегти</button>
+                            <span class="acc-save-msg" id="profileMsg"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="acc-card">
+                    <div class="acc-card-header"><h2 class="acc-card-title">Контактні дані</h2></div>
+                    <div class="acc-card-body p-0">
+                        <div class="acc-contact-item">
+                            <div class="acc-contact-icon"><i class="bi bi-envelope"></i></div>
+                            <div class="acc-contact-info">
+                                <div class="acc-contact-label">Email</div>
+                                <div class="acc-contact-value">@(string.IsNullOrEmpty(Model.Email) ? "Не вказано" : Model.Email)</div>
+                            </div>
+                            <div class="acc-contact-actions">
+                                @if (Model.IsEmailConfirmed)
+                                {
+                                    <span class="acc-badge acc-badge--ok"><i class="bi bi-check-circle-fill"></i> Підтверджено</span>
+                                }
+                                else if (!string.IsNullOrEmpty(Model.Email))
+                                {
+                                    <span class="acc-badge acc-badge--warn"><i class="bi bi-exclamation-circle"></i> Не підтверджено</span>
+                                }
+                                <button class="acc-btn-link" onclick="openContactModal('email','@Model.Email')">
+                                    @(string.IsNullOrEmpty(Model.Email) ? "Додати" : "Змінити")
+                                </button>
+                            </div>
+                        </div>
+                        <div class="acc-contact-item">
+                            <div class="acc-contact-icon"><i class="bi bi-telephone"></i></div>
+                            <div class="acc-contact-info">
+                                <div class="acc-contact-label">Телефон</div>
+                                <div class="acc-contact-value">@(string.IsNullOrEmpty(Model.PhoneNumber) ? "Не вказано" : Model.PhoneNumber)</div>
+                            </div>
+                            <div class="acc-contact-actions">
+                                @if (Model.IsPhoneConfirmed)
+                                {
+                                    <span class="acc-badge acc-badge--ok"><i class="bi bi-check-circle-fill"></i> Підтверджено</span>
+                                }
+                                else if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                                {
+                                    <span class="acc-badge acc-badge--warn"><i class="bi bi-exclamation-circle"></i> Не підтверджено</span>
+                                }
+                                <button class="acc-btn-link" onclick="openContactModal('phone','@Model.PhoneNumber')">
+                                    @(string.IsNullOrEmpty(Model.PhoneNumber) ? "Додати" : "Змінити")
+                                </button>
+                            </div>
+                        </div>
+                        <div class="acc-contact-item">
+                            <div class="acc-contact-icon" style="color:#2aabee"><i class="bi bi-telegram"></i></div>
+                            <div class="acc-contact-info">
+                                <div class="acc-contact-label">Telegram</div>
+                                <div class="acc-contact-value">
+                                    @if (!string.IsNullOrEmpty(Model.TelegramUsername))
+                                    {
+                                        <span>@@@Model.TelegramUsername</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Не підключено</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="acc-contact-actions">
+                                @if (Model.TelegramChatId.HasValue)
+                                {
+                                    <span class="acc-badge acc-badge--ok"><i class="bi bi-check-circle-fill"></i> Підключено</span>
+                                    <button class="acc-btn-link acc-btn-link--danger" onclick="unlinkTelegram()">Відв'язати</button>
+                                }
+                                else
+                                {
+                                    <button class="acc-btn-link" onclick="openContactModal('telegram','')">Підключити</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="acc-card">
+                    <div class="acc-card-header"><h2 class="acc-card-title">Активність</h2></div>
+                    <div class="acc-card-body">
+                        <div class="acc-stats">
+                            <div class="acc-stat">
+                                <div class="acc-stat-val" id="statOrders">—</div>
+                                <div class="acc-stat-label">Замовлень</div>
+                            </div>
+                            <div class="acc-stat">
+                                <div class="acc-stat-val" id="statPets">—</div>
+                                <div class="acc-stat-label">Улюбленців</div>
+                            </div>
+                            <div class="acc-stat">
+                                <div class="acc-stat-val">@(Model.LastLoginAt.HasValue ? Model.LastLoginAt.Value.ToString("dd.MM.yy") : "—")</div>
+                                <div class="acc-stat-label">Останній вхід</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="acc-tab" id="tab-pets" style="display:none">
+                <div class="acc-card">
+                    <div class="acc-card-header">
+                        <h2 class="acc-card-title">Мої улюбленці</h2>
+                        <button class="acc-btn-add" onclick="openPetModal(null)"><i class="bi bi-plus-lg"></i> Додати</button>
+                    </div>
+                    <div class="acc-card-body">
+                        <div class="pets-grid" id="petsGrid">
+                            <div class="acc-empty"><i class="bi bi-heart"></i><span>Завантаження...</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="acc-tab" id="tab-orders" style="display:none">
+                <div class="acc-card">
+                    <div class="acc-card-header"><h2 class="acc-card-title">Мої замовлення</h2></div>
+                    <div class="acc-card-body p-0" id="ordersList">
+                        <div class="acc-empty"><i class="bi bi-arrow-repeat"></i><span>Завантаження...</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="acc-tab" id="tab-addresses" style="display:none">
+                <div class="acc-card">
+                    <div class="acc-card-header">
+                        <h2 class="acc-card-title">Адреси доставки</h2>
+                        <button class="acc-btn-add" onclick="openAddressModal(null)">
+                            <i class="bi bi-plus-lg"></i> Додати
+                        </button>
+                    </div>
+                    <div class="acc-card-body p-0">
+                        <div id="addressesList">
+                            <div class="acc-empty"><i class="bi bi-geo-alt"></i><span>Адрес поки немає</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="acc-tab" id="tab-security" style="display:none">
+                <div class="acc-card">
+                    <div class="acc-card-header"><h2 class="acc-card-title">Зміна пароля</h2></div>
+                    <div class="acc-card-body">
+                        <div class="acc-form-single">
+                            <div class="acc-form-group">
+                                <label class="acc-label">Поточний пароль</label>
+                                <input type="password" id="fCurPass" class="acc-input" placeholder="••••••••">
+                            </div>
+                            <div class="acc-form-group">
+                                <label class="acc-label">Новий пароль</label>
+                                <input type="password" id="fNewPass" class="acc-input" placeholder="Мінімум 8 символів">
+                            </div>
+                            <div class="acc-form-group">
+                                <label class="acc-label">Повторіть новий пароль</label>
+                                <input type="password" id="fConfPass" class="acc-input" placeholder="••••••••">
+                            </div>
+                            <div class="acc-card-footer">
+                                <button class="acc-btn-save" onclick="changePassword()"><i class="bi bi-shield-check"></i> Змінити пароль</button>
+                                <span class="acc-save-msg" id="passMsg"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<div class="acc-modal-overlay" id="petModalOverlay" style="display:none" onclick="closePetModal(event)">
+    <div class="acc-modal" id="petModal">
+        <div class="acc-modal-header">
+            <span class="acc-modal-title" id="petModalTitle">Новий улюбленець</span>
+            <button class="acc-modal-close" onclick="closePetModal()">&times;</button>
+        </div>
+        <div class="acc-modal-body">
+            <input type="hidden" id="pmPetId">
+            <div class="acc-pet-photo-wrap">
+                <div class="acc-pet-photo" id="pmPhotoPreview"><i class="bi bi-camera"></i></div>
+                <input type="file" id="pmPhoto" accept="image/*" style="display:none" onchange="previewPetPhoto(this)">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                    <button class="acc-btn-link" onclick="document.getElementById('pmPhoto').click()">Завантажити фото</button>
+                    <button class="acc-btn-link acc-btn-link--danger" id="pmRemovePhotoBtn" style="display:none" onclick="removePetPhoto()">Видалити фото</button>
+                </div>
+            </div>
+            <div class="acc-form-grid">
+                <div class="acc-form-group">
+                    <label class="acc-label">Ім'я *</label>
+                    <input type="text" id="pmName" class="acc-input" placeholder="Ім'я улюбленця">
+                </div>
+                <div class="acc-form-group">
+                    <label class="acc-label">Вид *</label>
+                    <select id="pmSpecies" class="acc-input" onchange="toggleSpeciesCustom()">
+                        <option value="dog">🐶 Собака</option>
+                        <option value="cat">🐱 Кіт</option>
+                        <option value="bird">🐦 Птах</option>
+                        <option value="rabbit">🐰 Кролик</option>
+                        <option value="other">Інше...</option>
+                    </select>
+                </div>
+                <div class="acc-form-group" id="pmSpeciesCustomWrap" style="display:none">
+                    <label class="acc-label">Вкажіть вид</label>
+                    <input type="text" id="pmSpeciesCustom" class="acc-input" placeholder="Наприклад: черепаха">
+                </div>
+                <div class="acc-form-group">
+                    <label class="acc-label">Порода</label>
+                    <input type="text" id="pmBreed" class="acc-input" placeholder="Порода">
+                </div>
+                <div class="acc-form-group">
+                    <label class="acc-label">Стать</label>
+                    <select id="pmGender" class="acc-input">
+                        <option value="unknown">Не вказано</option>
+                        <option value="male">Хлопчик</option>
+                        <option value="female">Дівчинка</option>
+                    </select>
+                </div>
+                <div class="acc-form-group">
+                    <label class="acc-label">Дата народження</label>
+                    <input type="date" id="pmBirthDate" class="acc-input">
+                </div>
+                <div class="acc-form-group">
+                    <label class="acc-label">Вага (кг)</label>
+                    <input type="number" id="pmWeight" class="acc-input" placeholder="0.0" step="0.1" min="0">
+                </div>
+            </div>
+            <div class="acc-form-group" style="margin-top:4px">
+                <div class="acc-notes-header">
+                    <label class="acc-label">Нотатки</label>
+                    <button class="acc-ai-btn" onclick="suggestAiSummary()" title="Згрупувати за допомогою AI">
+                        <i class="bi bi-stars"></i> AI-структурування
+                    </button>
+                </div>
+                <textarea id="pmNotes" class="acc-input acc-textarea" placeholder="Алергії, особливості харчування, ліки, улюблені іграшки..."></textarea>
+            </div>
+            <div class="acc-form-group" id="pmAiSummaryWrap" style="display:none">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                    <label class="acc-label" style="color:var(--sh-accent)">
+                        <i class="bi bi-stars"></i> AI-структурована версія
+                    </label>
+                    <button class="acc-btn-link" onclick="applyAiSummary()" style="font-size:12px">
+                        <i class="bi bi-arrow-up-circle"></i> Перенести в нотатки
+                    </button>
+                </div>
+                <textarea id="pmAiSummary" class="acc-input acc-textarea acc-textarea--ai" readonly></textarea>
+            </div>
+        </div>
+        <div class="acc-modal-footer">
+            <span class="acc-save-msg" id="petMsg"></span>
+            <button class="acc-btn-cancel" onclick="closePetModal()">Скасувати</button>
+            <button class="acc-btn-save" onclick="savePet()"><i class="bi bi-check-lg"></i> Зберегти</button>
+        </div>
+    </div>
+</div>
+
+<div class="acc-modal-overlay" id="contactModalOverlay" style="display:none" onclick="closeContactModal(event)">
+    <div class="acc-modal" style="max-width:420px">
+        <div class="acc-modal-header">
+            <span class="acc-modal-title" id="contactModalTitle">Змінити контакт</span>
+            <button class="acc-modal-close" onclick="closeContactModal()">&times;</button>
+        </div>
+        <div class="acc-modal-body" style="gap:12px">
+            <p class="acc-modal-desc" id="contactModalDesc" style="font-size:13px;color:var(--sh-text-muted);margin:0"></p>
+            <div id="cmStep1">
+                <div class="acc-form-group">
+                    <label class="acc-label" id="contactInputLabel">Новий контакт</label>
+                    <div style="display:flex;gap:8px">
+                        <input type="text" id="cmValue" class="acc-input" placeholder="" style="flex:1">
+                        <button class="acc-btn-save" id="cmSendBtn" onclick="cmSendCode()" style="white-space:nowrap;padding:8px 14px">Надіслати код</button>
+                    </div>
+                    <div class="acc-save-msg acc-save-msg--err mt-1" id="cmStep1Err" style="display:none"></div>
+                </div>
+            </div>
+            <div id="cmStep2" style="display:none">
+                <div class="acc-form-group">
+                    <label class="acc-label">Код підтвердження</label>
+                    <div style="display:flex;gap:8px">
+                        <input type="text" id="cmCode" class="acc-input" maxlength="6" inputmode="numeric"
+                               placeholder="——————" style="flex:1;letter-spacing:4px;font-size:18px;font-weight:700">
+                        <button class="acc-btn-save" onclick="cmVerifyCode()" style="white-space:nowrap;padding:8px 14px">
+                            <i class="bi bi-check-lg"></i>
+                        </button>
+                    </div>
+                    <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between">
+                        <div class="acc-save-msg" id="cmCodeStatus"></div>
+                        <button class="acc-btn-link" id="cmResendBtn" onclick="cmResend()" style="display:none;font-size:12px">
+                            Надіслати повторно <span id="cmResendTimer"></span>
+                        </button>
+                    </div>
+                    <div id="cmStubHint" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;
+                         background:color-mix(in srgb,var(--sh-accent) 10%,transparent);font-size:12px;cursor:pointer;
+                         color:var(--sh-accent);font-weight:600" onclick="cmFillStub()">
+                        <i class="bi bi-bug"></i> DEV: код <span id="cmStubCode"></span> — натисніть щоб вставити
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="acc-modal-footer" style="justify-content:flex-end">
+            <button class="acc-btn-cancel" onclick="closeContactModal()">Скасувати</button>
+        </div>
+    </div>
+</div>
+
+<div class="acc-modal-overlay" id="addressModalOverlay" style="display:none" onclick="closeAddressModal(event)">
+    <div class="acc-modal" style="max-width:420px">
+        <div class="acc-modal-header">
+            <span class="acc-modal-title" id="addressModalTitle">Нова адреса</span>
+            <button class="acc-modal-close" onclick="closeAddressModal()">&times;</button>
+        </div>
+        <div class="acc-modal-body" style="gap:14px">
+            <input type="hidden" id="amAddressId">
+            <div class="acc-form-group">
+                <label class="acc-label">Місто *</label>
+                <input type="text" id="amCity" class="acc-input" placeholder="Наприклад: Київ">
+            </div>
+            <div class="acc-form-group">
+                <label class="acc-label">Вулиця *</label>
+                <input type="text" id="amStreet" class="acc-input" placeholder="Наприклад: вул. Хрещатик">
+            </div>
+            <div class="acc-form-group">
+                <label class="acc-label">Будинок *</label>
+                <input type="text" id="amBuilding" class="acc-input" placeholder="Наприклад: 1">
+            </div>
+        </div>
+        <div class="acc-modal-footer">
+            <span class="acc-save-msg" id="addressMsg"></span>
+            <button class="acc-btn-cancel" onclick="closeAddressModal()">Скасувати</button>
+            <button class="acc-btn-save" onclick="saveAddress()">
+                <i class="bi bi-check-lg"></i> Зберегти
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/inputmask@5.0.9/dist/inputmask.min.js"></script>
+    <script type="text/javascript" src="~/js/contact-modal.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/js/addresses.js" asp-append-version="true"></script>
+    <script>
+(function() {
+    'use strict';
+
+    var antiForgery = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+    // ── Таби ──────────────────────────────────────────────────────
+    window.switchTab = function(tab) {
+        document.querySelectorAll('.acc-tab').forEach(function(el) { el.style.display = 'none'; });
+        document.querySelectorAll('.acc-nav-item').forEach(function(el) { el.classList.remove('acc-nav-item--active'); });
+        var target = document.getElementById('tab-' + tab);
+        if (target) target.style.display = 'flex';
+        document.querySelectorAll('.acc-nav-item').forEach(function(btn) {
+            if (btn.getAttribute('onclick') === "switchTab('" + tab + "')") btn.classList.add('acc-nav-item--active');
+        });
+        if (tab === 'pets') loadPets();
+        if (tab === 'orders') loadOrders();
+        if (tab === 'addresses') loadAddresses();
+        history.replaceState(null, '', '?tab=' + tab);
+    };
+    window.loadOrders = async function () {
+        const list = document.getElementById('ordersList');
+        try {
+            const r = await fetch('/Account/GetOrders');
+            const orders = await r.json();
+
+            // Статистика
+            const statEl = document.getElementById('statOrders');
+            if (statEl) statEl.textContent = orders.length;
+
+            if (!orders.length) {
+                list.innerHTML = '<div class="acc-empty"><i class="bi bi-bag"></i><span>Замовлень поки немає</span></div>';
+                return;
+            }
+
+            const statusLabel = {
+                'new': { text: 'Новий', cls: 'badge bg-primary' },
+                'confirmed': { text: 'Підтверджено', cls: 'badge bg-info' },
+                'shipped': { text: 'Відправлено', cls: 'badge bg-warning text-dark' },
+                'delivered': { text: 'Доставлено', cls: 'badge bg-success' },
+                'cancelled': { text: 'Скасовано', cls: 'badge bg-danger' }
+            };
+
+            list.innerHTML = orders.map(o => {
+                const s = statusLabel[o.status] || { text: o.status, cls: 'badge bg-secondary' };
+                const date = new Date(o.createdAt).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                return `
+            <div class="acc-contact-item" style="cursor:pointer" onclick="window.location='/Order/Success/${o.orderNumber}'">
+                <div class="acc-contact-icon"><i class="bi bi-bag"></i></div>
+                <div class="acc-contact-info">
+                    <div class="acc-contact-label">${date} · ${o.itemsCount} поз.</div>
+                    <div class="acc-contact-value">${o.orderNumber}</div>
+                </div>
+                <div class="acc-contact-actions">
+                    <span class="${s.cls}" style="font-size:11px">${s.text}</span>
+                    <span style="font-weight:700;color:var(--sh-accent)">${o.total.toLocaleString('uk-UA')} ₴</span>
+                </div>
+            </div>`;
+            }).join('');
+        } catch {
+            list.innerHTML = '<div class="acc-empty acc-save-msg--err">Помилка завантаження</div>';
+        }
+    };
+    // ── Профіль ───────────────────────────────────────────────────
+    window.saveProfile = async function() {
+        var msg = document.getElementById('profileMsg');
+        msg.textContent = ''; msg.className = 'acc-save-msg';
+        try {
+            var fd = new FormData();
+            fd.append('firstName', document.getElementById('fFirstName').value);
+            fd.append('lastName',  document.getElementById('fLastName').value);
+            fd.append('__RequestVerificationToken', antiForgery);
+            var r = await fetch('/Account/UpdateProfile', { method: 'POST', body: fd });
+            var data = await r.json();
+            msg.textContent = data.success ? '✓ Збережено' : (data.error || 'Помилка');
+            msg.className = 'acc-save-msg ' + (data.success ? 'acc-save-msg--ok' : 'acc-save-msg--err');
+        } catch { msg.textContent = 'Помилка'; msg.className = 'acc-save-msg acc-save-msg--err'; }
+    };
+
+    // ── Зміна пароля ──────────────────────────────────────────────
+    window.changePassword = async function() {
+        var msg = document.getElementById('passMsg');
+        msg.textContent = ''; msg.className = 'acc-save-msg';
+        var cur  = document.getElementById('fCurPass').value;
+        var nw   = document.getElementById('fNewPass').value;
+        var conf = document.getElementById('fConfPass').value;
+        if (nw !== conf) { msg.textContent = 'Паролі не збігаються'; msg.className = 'acc-save-msg acc-save-msg--err'; return; }
+        try {
+            var fd = new FormData();
+            fd.append('currentPassword', cur);
+            fd.append('newPassword', nw);
+            fd.append('confirmPassword', conf);
+            fd.append('__RequestVerificationToken', antiForgery);
+            var r = await fetch('/Account/ChangePassword', { method: 'POST', body: fd });
+            var data = await r.json();
+            msg.textContent = data.success ? '✓ Пароль змінено' : (data.error || 'Помилка');
+            msg.className = 'acc-save-msg ' + (data.success ? 'acc-save-msg--ok' : 'acc-save-msg--err');
+            if (data.success) {
+                document.getElementById('fCurPass').value = '';
+                document.getElementById('fNewPass').value = '';
+                document.getElementById('fConfPass').value = '';
+            }
+        } catch { msg.textContent = 'Помилка'; msg.className = 'acc-save-msg acc-save-msg--err'; }
+    };
+
+    // ── Улюбленці ─────────────────────────────────────────────────
+    var petsCache = [];
+
+    window.loadPets = async function() {
+        try {
+            var r = await fetch('/Account/GetPets');
+            petsCache = await r.json();
+            renderPets(petsCache);
+            var statEl = document.getElementById('statPets');
+            if (statEl) statEl.textContent = petsCache.length;
+        } catch { }
+    };
+
+    function speciesLabel(s, custom) {
+        var map = { dog:'🐶 Собака', cat:'🐱 Кіт', bird:'🐦 Птах', rabbit:'🐰 Кролик' };
+        return map[s] || (custom || 'Інше');
+    }
+
+    function calcAge(birthDate) {
+        if (!birthDate) return null;
+        var bd   = new Date(birthDate);
+        var now  = new Date();
+        var diff = Math.floor((now - bd) / (1000 * 60 * 60 * 24 * 365.25));
+        if (diff < 1) return 'менше року';
+        return diff + ' ' + (diff === 1 ? 'рік' : diff < 5 ? 'роки' : 'років');
+    }
+
+    function renderPets(pets) {
+        var grid = document.getElementById('petsGrid');
+        if (!pets.length) {
+            grid.innerHTML = '<div class="acc-empty"><i class="bi bi-heart"></i><span>Улюбленців ще немає — додайте першого!</span></div>';
+            return;
+        }
+        grid.innerHTML = pets.map(function(p) {
+            var age        = calcAge(p.birthDate);
+            var img        = p.photoUrl
+                ? '<img src="' + p.photoUrl + '" alt="' + p.name + '">'
+                : '<div class="pet-card-no-photo"><i class="bi bi-camera"></i></div>';
+            var genderIcon = p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : '';
+            return '<div class="pet-card" onclick="openPetModal(' + p.petID + ')">'
+                + '<div class="pet-card-photo">' + img + '</div>'
+                + '<div class="pet-card-body">'
+                    + '<div class="pet-card-name">' + p.name + ' <span class="pet-gender">' + genderIcon + '</span></div>'
+                    + '<div class="pet-card-species">' + speciesLabel(p.species, p.speciesCustom) + (p.breed ? ' · ' + p.breed : '') + '</div>'
+                    + (age ? '<div class="pet-card-meta"><i class="bi bi-calendar3"></i> ' + age + '</div>' : '')
+                    + (p.weightKg ? '<div class="pet-card-meta"><i class="bi bi-speedometer2"></i> ' + p.weightKg + ' кг</div>' : '')
+                    + (p.notes ? '<div class="pet-card-notes">' + p.notes.substring(0, 80) + (p.notes.length > 80 ? '...' : '') + '</div>' : '')
+                + '</div>'
+                + '<div class="pet-card-actions">'
+                    + '<button class="acc-btn-link acc-btn-link--danger" onclick="event.stopPropagation();deletePet(' + p.petID + ')"><i class="bi bi-trash3"></i></button>'
+                + '</div>'
+            + '</div>';
+        }).join('');
+    }
+
+    // ── Модалка улюбленця ─────────────────────────────────────────
+    var pmRemovePhoto = false;
+
+    window.openPetModal = function(petId) {
+        // Скидаємо стан
+        pmRemovePhoto = false;
+        document.getElementById('petModalTitle').textContent  = petId ? 'Редагувати улюбленця' : 'Новий улюбленець';
+        document.getElementById('pmPetId').value              = petId || '';
+        document.getElementById('pmName').value               = '';
+        document.getElementById('pmSpecies').value            = 'dog';
+        document.getElementById('pmSpeciesCustom').value      = '';
+        document.getElementById('pmBreed').value              = '';
+        document.getElementById('pmGender').value             = 'unknown';
+        document.getElementById('pmBirthDate').value          = '';
+        document.getElementById('pmWeight').value             = '';
+        document.getElementById('pmNotes').value              = '';
+        document.getElementById('pmAiSummary').value          = '';
+        document.getElementById('pmAiSummaryWrap').style.display   = 'none';
+        document.getElementById('pmPhotoPreview').innerHTML   = '<i class="bi bi-camera"></i>';
+        document.getElementById('pmRemovePhotoBtn').style.display  = 'none';
+        document.getElementById('pmSpeciesCustomWrap').style.display = 'none';
+        document.getElementById('petMsg').textContent         = '';
+        document.getElementById('pmPhoto').value              = '';
+
+        if (petId) {
+            var p = petsCache.find(function(x) { return x.petID === petId; });
+            if (p) {
+                document.getElementById('pmName').value       = p.name || '';
+                document.getElementById('pmSpecies').value    = p.species || 'dog';
+                document.getElementById('pmSpeciesCustom').value = p.speciesCustom || '';
+                document.getElementById('pmBreed').value      = p.breed || '';
+                document.getElementById('pmGender').value     = p.gender || 'unknown';
+                document.getElementById('pmBirthDate').value  = p.birthDate ? p.birthDate.substring(0, 10) : '';
+                document.getElementById('pmWeight').value     = p.weightKg || '';
+                document.getElementById('pmNotes').value      = p.notes || '';
+                if (p.notesAiSummary) {
+                    document.getElementById('pmAiSummary').value          = p.notesAiSummary;
+                    document.getElementById('pmAiSummaryWrap').style.display = 'block';
+                }
+                if (p.photoUrl) {
+                    document.getElementById('pmPhotoPreview').innerHTML =
+                        '<img src="' + p.photoUrl + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+                    document.getElementById('pmRemovePhotoBtn').style.display = 'inline';
+                }
+                if (p.species === 'other') {
+                    document.getElementById('pmSpeciesCustomWrap').style.display = 'block';
+                }
+            }
+        }
+
+        document.getElementById('petModalOverlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.removePetPhoto = function() {
+        pmRemovePhoto = true;
+        document.getElementById('pmPhotoPreview').innerHTML        = '<i class="bi bi-camera"></i>';
+        document.getElementById('pmRemovePhotoBtn').style.display  = 'none';
+        document.getElementById('pmPhoto').value                   = '';
+    };
+
+    window.closePetModal = function(e) {
+        if (e && e.target !== document.getElementById('petModalOverlay')) return;
+        document.getElementById('petModalOverlay').style.display = 'none';
+        document.body.style.overflow = '';
+    };
+
+    window.toggleSpeciesCustom = function() {
+        var v = document.getElementById('pmSpecies').value;
+        document.getElementById('pmSpeciesCustomWrap').style.display = v === 'other' ? 'block' : 'none';
+    };
+
+    window.previewPetPhoto = function(input) {
+        if (!input.files || !input.files[0]) return;
+        pmRemovePhoto = false; // скидаємо прапор якщо завантажили нове фото
+        document.getElementById('pmRemovePhotoBtn').style.display = 'inline';
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('pmPhotoPreview').innerHTML =
+                '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+        };
+        reader.readAsDataURL(input.files[0]);
+    };
+
+    window.savePet = async function () {
+        var msg = document.getElementById('petMsg');
+        msg.textContent = ''; msg.className = 'acc-save-msg';
+        var name = document.getElementById('pmName').value.trim();
+        if (!name) { msg.textContent = "Введіть ім'я"; msg.className = 'acc-save-msg acc-save-msg--err'; return; }
+
+        var fd = new FormData();
+        fd.append('__RequestVerificationToken', antiForgery);
+        fd.append('petId', document.getElementById('pmPetId').value);
+        fd.append('name', name);
+        fd.append('species', document.getElementById('pmSpecies').value);
+        fd.append('speciesCustom', document.getElementById('pmSpeciesCustom').value);
+        fd.append('breed', document.getElementById('pmBreed').value);
+        fd.append('birthDate', document.getElementById('pmBirthDate').value);
+        fd.append('gender', document.getElementById('pmGender').value);
+        fd.append('weightKg', document.getElementById('pmWeight').value);
+        fd.append('notes', document.getElementById('pmNotes').value);
+        fd.append('removePhoto', pmRemovePhoto ? 'true' : 'false');
+
+        var photoInput = document.getElementById('pmPhoto');
+        if (photoInput.files && photoInput.files[0]) fd.append('photo', photoInput.files[0]);
+
+        try {
+            var r = await fetch('/Account/SavePet', { method: 'POST', body: fd });
+            var data = await r.json();
+            if (data.success) {
+                document.getElementById('petModalOverlay').style.display = 'none';
+                document.body.style.overflow = '';
+                loadPets();
+            } else {
+                msg.textContent = data.error || 'Помилка';
+                msg.className = 'acc-save-msg acc-save-msg--err';
+            }
+        } catch {
+            msg.textContent = 'Помилка збереження';
+            msg.className = 'acc-save-msg acc-save-msg--err';
+        }
+    };
+
+    window.suggestAiSummary = async function () {
+        var notes = document.getElementById('pmNotes').value.trim();
+        if (!notes) {
+            Swal.fire({ title: 'Введіть нотатки', icon: 'info', confirmButtonColor: 'var(--sh-accent)' });
+            return;
+        }
+
+        document.getElementById('pmAiSummaryWrap').style.display = 'block';
+        document.getElementById('pmAiSummary').value = '⏳ AI структурує нотатки...';
+
+        try {
+            var resp = await fetch('/Chat/StructurePetNotes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ notes: notes })
+            });
+
+            // ← додай це
+            console.log('Status:', resp.status);
+            var text = await resp.text();
+            console.log('Raw response:', text);
+            var data = JSON.parse(text);
+            // ← кінець
+
+            if (data.success) {
+                document.getElementById('pmAiSummary').value = data.text;
+            } else {
+                document.getElementById('pmAiSummary').value = '❌ Помилка: ' + (data.error || 'невідома');
+            }
+        } catch (e) {
+            console.error('Error:', e);
+            document.getElementById('pmAiSummary').value = '❌ Помилка з\'єднання з AI';
+        }
+    };
+
+    window.deletePet = async function(petId) {
+        var result = await Swal.fire({
+            title: 'Видалити улюбленця?',
+            text: 'Цю дію не можна скасувати',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Так, видалити',
+            cancelButtonText: 'Скасувати',
+            confirmButtonColor: '#dc2626',
+            background: 'var(--sh-bg)',
+            color: 'var(--sh-text)'
+        });
+        if (!result.isConfirmed) return;
+        var fd = new FormData();
+        fd.append('petId', petId);
+        fd.append('__RequestVerificationToken', antiForgery);
+        await fetch('/Account/DeletePet', { method: 'POST', body: fd });
+        loadPets();
+    };
+    window.applyAiSummary = function () {
+        var summary = document.getElementById('pmAiSummary').value.trim();
+        if (!summary) return;
+        document.getElementById('pmNotes').value = summary;
+        document.getElementById('pmAiSummaryWrap').style.display = 'none';
+        document.getElementById('pmAiSummary').value = '';
+    };
+    // Статистика
+    fetch('/Account/GetPets')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            var el = document.getElementById('statPets');
+            if (el) el.textContent = data.length;
+        }).catch(function () { });
+
+    fetch('/Account/GetOrders')
+        .then(r => r.json())
+        .then(data => { const el = document.getElementById('statOrders'); if (el) el.textContent = data.length; })
+        .catch(() => { });
+
+    // Ініціалізація табу — в самому кінці після визначення всіх функцій
+
+    switchTab('@activeTab');
+
+})();
+    </script>
+}

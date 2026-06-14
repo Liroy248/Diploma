@@ -1,0 +1,166 @@
+﻿/* banners.css — ToXic Shop */
+
+.banner-track-wrapper {
+    height: 150px;
+    border-color: transparent !important;
+}
+
+@media (min-width: 576px) {
+    .banner-track-wrapper {
+        height: 160px;
+    }
+}
+
+@media (min-width: 768px) {
+    .banner-track-wrapper {
+        height: 170px;
+    }
+}
+
+/* В темній темі бордер прибираємо повністю */
+[data-theme="dark"] .banner-track-wrapper {
+    border-color: transparent !important;
+}
+
+.banner-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+    /* Красивий діагональний градієнт */
+    background: linear-gradient(135deg, #4a7c10 0%, #65a30d 35%, #84cc16 70%, #a3e635 100%);
+}
+
+[data-theme="dark"] .banner-slide {
+    background: linear-gradient(135deg, #1a2e05 0%, #2d5a0a 35%, #3f7a10 70%, #4d7c0f 100%);
+}
+
+.banner-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.banner-slide--text {
+    /* той самий градієнт, просто alias */
+}
+
+/* Картинка */
+.banner-img-wrap {
+    position: absolute;
+    inset: 0;
+}
+
+    .banner-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+    }
+
+.banner-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+}
+
+/* Текст */
+.banner-title {
+    color: #fff !important;
+    letter-spacing: -0.3px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.banner-sub {
+    color: rgba(255,255,255,0.9) !important;
+}
+
+/* CTA */
+.banner-cta {
+    color: var(--sh-accent) !important;
+    border: none !important;
+}
+
+    .banner-cta:hover, .banner-cta:focus-visible {
+        background-color: var(--sh-accent) !important;
+        color: #fff !important;
+        transform: translateX(2px);
+    }
+
+[data-theme="dark"] .banner-cta {
+    background: rgba(255,255,255,0.15) !important;
+    color: #fff !important;
+}
+
+    [data-theme="dark"] .banner-cta:hover {
+        background: var(--sh-accent) !important;
+        color: #0f0f0f !important;
+    }
+
+/* Точки */
+.banner-dots {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+}
+
+.banner-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: rgba(255,255,255,0.45);
+    transition: background 0.2s, width 0.25s ease;
+}
+
+    .banner-dot.is-active {
+        background: #fff;
+        width: 18px;
+    }
+
+.banner-dots:empty {
+    display: none;
+}
+
+/* prev/next */
+.banner-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    backdrop-filter: blur(4px);
+    transition: background 0.2s;
+}
+
+    .banner-nav:hover {
+        background: rgba(255,255,255,0.38);
+    }
+
+.banner-nav--prev {
+    left: 10px;
+}
+
+.banner-nav--next {
+    right: 10px;
+}
+
+.banner-nav .bi {
+    font-size: 0.75rem;
+    line-height: 1;
+}

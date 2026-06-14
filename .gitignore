@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+.vscode/
+node_modules/
+appsettings.Production.json
+appsettings.Development.json
+Thumbs.db
+ToXic Shop AI/appsettings.json

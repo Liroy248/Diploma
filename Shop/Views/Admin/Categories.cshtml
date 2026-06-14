@@ -1,0 +1,557 @@
+﻿@{
+    ViewData["Title"] = "Категорії";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/lib/datatables/css/dataTables.bootstrap4.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+    <style>
+        #categoriesTable td {
+            vertical-align: middle;
+        }
+
+        .subcategory-row td {
+            background: #f8f9fa;
+        }
+
+        .toggle-btn {
+            transition: transform .2s ease;
+        }
+
+            .toggle-btn.open {
+                transform: rotate(90deg);
+            }
+
+        .subcategory-name {
+            padding-left: 2rem !important;
+        }
+
+        /* Toggle switch в таблиці */
+        .custom-control.custom-switch {
+            min-height: auto;
+            padding-left: 2.5rem;
+        }
+
+        .custom-control-label {
+            cursor: pointer;
+        }
+
+            .custom-control-label::before {
+                cursor: pointer;
+            }
+    </style>
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Список категорій</h3>
+        <div class="card-tools">
+            <div class="d-flex flex-row text-nowrap gap-2">
+                <input type="text" id="catSearch" class="form-control form-control-sm"
+                       placeholder="Пошук категорії..." autocomplete="off">
+                <button type="button" class="btn btn-sm btn-success" id="btnOpenCreateCat">
+                    <i class="fas fa-plus mr-1"></i> Додати категорію
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover table-striped mb-0"
+                   id="categoriesTable" style="width:100%">
+                <thead>
+                    <tr>
+                        <th style="width:36px"></th>
+                        <th>Назва</th>
+                        <th style="width:100px">Підкатегорій</th>
+                        <th style="width:100px">Товарів</th>
+                        <th style="width:110px">Активна</th>
+                        <th style="width:80px">Дії</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="catModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white py-2">
+                <h5 class="modal-title" id="catModalTitle">Нова категорія</h5>
+                <button type="button" class="close text-white" data-bs-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="catId">
+                <input type="hidden" id="catHasChildren" value="0">
+
+                <div class="form-group">
+                    <label>Назва <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="catName" placeholder="Наприклад: Одяг">
+                </div>
+
+                <div class="form-group" id="parentCatGroup">
+                    <label>Батьківська категорія</label>
+                    <select class="form-control" id="catParent">
+                        <option value="">— Це категорія верхнього рівня —</option>
+                    </select>
+                    <small class="form-text text-muted" id="parentCatHint"></small>
+                </div>
+
+                <div class="form-group mb-0">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="catIsActive" checked>
+                        <label class="custom-control-label" for="catIsActive">Активна</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Скасувати</button>
+                <button type="button" class="btn btn-success btn-sm" id="btnSaveCat">
+                    <i class="fas fa-save mr-1"></i> Зберегти
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>// ════════════════════════════════════════════════════════════════════════
+    //  GLOBALS
+    // ════════════════════════════════════════════════════════════════════════
+    let dtCats       = null;
+    let allParentCats = [];   // тільки категорії верхнього рівня (для дропдауну)
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  INIT
+    // ════════════════════════════════════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', () => {
+        initCatTable();
+        bindEvents();
+    });
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  DATATABLES
+    // ════════════════════════════════════════════════════════════════════════
+    function initCatTable() {
+        dtCats = $('#categoriesTable').DataTable({
+            processing : true,
+            serverSide : true,
+            autoWidth  : false,
+            ajax: {
+                url    : '/Admin/GetCategoriesList',
+                type   : 'POST',
+                headers: { 'RequestVerificationToken': getAntiforgeryToken() },
+                data   : d => {
+                    d.searchText = document.getElementById('catSearch').value;
+                    return d;
+                }
+            },
+            columns: [
+                // toggle — тільки для батьківських
+                { data: null, orderable: false, searchable: false,
+                  render: row => row.childrenCount > 0
+                    ? `<button class="btn btn-xs btn-default toggle-btn" data-id="${row.categoryID}">
+                           <i class="fas fa-chevron-right fa-xs"></i>
+                       </button>`
+                    : '' },
+                { data: 'name',
+                  render: (name, _, row) => {
+                    const badge = !row.isActive
+                        ? '<span class="badge badge-secondary ml-1">неактивна</span>'
+                        : '';
+                    return `<strong>${escHtml(name)}</strong>${badge}`;
+                  }},
+                { data: 'childrenCount', orderable: false,
+                  render: c => c > 0
+                    ? `<span class="badge badge-info">${c}</span>`
+                    : '<span class="text-muted">—</span>' },
+                { data: 'productsCount', orderable: false,
+                  render: c => c > 0
+                    ? `<span class="badge badge-success">${c}</span>`
+                    : '<span class="text-muted">0</span>' },
+                { data: null, orderable: false,
+                  render: (_, __, row) =>
+                    `<div class="custom-control custom-switch">
+                         <input type="checkbox" class="custom-control-input toggle-active-btn"
+                                id="toggle-${row.categoryID}"
+                                data-id="${row.categoryID}"
+                                data-has-children="${row.childrenCount > 0 ? '1' : '0'}"
+                                ${row.isActive ? 'checked' : ''}>
+                         <label class="custom-control-label" for="toggle-${row.categoryID}"></label>
+                     </div>` },
+                { data: null, orderable: false, searchable: false,
+                  render: (_, __, row) =>
+                    `<div class="btn-group btn-group-sm">
+                         <button class="btn btn-info btn-edit-cat"
+                                 data-id="${row.categoryID}"
+                                 data-name="${escHtml(row.name)}"
+                                 data-parent="${row.parentCategoryID || ''}"
+                                 data-active="${row.isActive}"
+                                 data-has-children="${row.childrenCount > 0 ? '1' : '0'}"
+                                 title="Редагувати">
+                             <i class="fas fa-edit"></i>
+                         </button>
+                         <button class="btn btn-danger btn-delete-cat"
+                                 data-id="${row.categoryID}"
+                                 data-name="${escHtml(row.name)}"
+                                 title="Видалити">
+                             <i class="fas fa-trash"></i>
+                         </button>
+                     </div>` }
+            ],
+            order    : [[1, 'asc']],
+            pageLength: 20,
+            searching: false,
+            language : {
+                info       : 'Показано з _START_ по _END_ з _TOTAL_',
+                infoEmpty  : 'Немає категорій',
+                paginate   : { first:'<<', last:'>>', next:'>', previous:'<' },
+                emptyTable : 'Категорій не знайдено',
+                processing : '<i class="fas fa-spinner fa-spin"></i> Завантаження...'
+            },
+            drawCallback() {
+                renderSubcategoryRows(this.api().data().toArray());
+            }
+        });
+
+        let t;
+        document.getElementById('catSearch').addEventListener('input', function() {
+            clearTimeout(t);
+            t = setTimeout(() => dtCats.ajax.reload(), 350);
+        });
+    }
+
+    // ── Підрядки підкатегорій ────────────────────────────────────────────
+    function renderSubcategoryRows(data) {
+        data.forEach(row => {
+            if (!row.children || !row.children.length) return;
+
+            const parentTr = $(`#categoriesTable tbody tr`).filter((_, tr) => {
+                const btn = tr.querySelector('.toggle-btn');
+                return btn && btn.dataset.id == row.categoryID;
+            });
+            if (!parentTr.length) return;
+
+            parentTr.next('.subcategory-sub-row').remove();
+
+            const subRows = row.children.map(ch => {
+                const badge = !ch.isActive
+                    ? '<span class="badge badge-secondary ml-1">неактивна</span>'
+                    : '';
+                return `
+                <tr class="subcategory-row">
+                    <td></td>
+                    <td class="subcategory-name">
+                        <i class="fas fa-level-up-alt fa-rotate-90 text-muted mr-2 fa-xs"></i>
+                        ${escHtml(ch.name)}${badge}
+                    </td>
+                    <td><span class="text-muted">—</span></td>
+                    <td>${ch.productsCount > 0
+                        ? `<span class="badge badge-success">${ch.productsCount}</span>`
+                        : '<span class="text-muted">0</span>'}</td>
+                    <td>
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input toggle-active-btn"
+                                   id="toggle-${ch.categoryID}"
+                                   data-id="${ch.categoryID}"
+                                   data-has-children="0"
+                                   data-parent-id="${row.categoryID}"
+                                   ${ch.isActive ? 'checked' : ''}>
+                            <label class="custom-control-label" for="toggle-${ch.categoryID}"></label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-info btn-edit-cat"
+                                    data-id="${ch.categoryID}"
+                                    data-name="${escHtml(ch.name)}"
+                                    data-parent="${row.categoryID}"
+                                    data-active="${ch.isActive}"
+                                    data-has-children="0"
+                                    title="Редагувати">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-delete-cat"
+                                    data-id="${ch.categoryID}"
+                                    data-name="${escHtml(ch.name)}"
+                                    title="Видалити">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            parentTr.after(
+                `<tr class="subcategory-sub-row" id="sub-cat-${row.categoryID}" style="display:none">
+                    <td colspan="6" class="p-0">
+                        <table class="table table-sm mb-0">
+                            <tbody>${subRows}</tbody>
+                        </table>
+                    </td>
+                 </tr>`
+            );
+        });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  BIND EVENTS
+    // ════════════════════════════════════════════════════════════════════════
+    function bindEvents() {
+        // Розгорнути підкатегорії
+        $('#categoriesTable tbody').on('click', '.toggle-btn', function() {
+            const id  = this.dataset.id;
+            const sub = document.getElementById(`sub-cat-${id}`);
+            if (!sub) return;
+            const isOpen = sub.style.display !== 'none';
+            sub.style.display = isOpen ? 'none' : '';
+            this.classList.toggle('open', !isOpen);
+        });
+
+        // Відкрити модал створення
+        document.getElementById('btnOpenCreateCat').addEventListener('click', () => openCreateModal());
+
+        // Зберегти
+        document.getElementById('btnSaveCat').addEventListener('click', saveCategory);
+        document.getElementById('catName').addEventListener('keydown', e => {
+            if (e.key === 'Enter') saveCategory();
+        });
+
+        // Редагувати (делегування — і таблиця і підрядки)
+        $(document).on('click', '.btn-edit-cat', function() {
+            openEditModal(this.dataset);
+        });
+
+        // Видалити
+        $(document).on('click', '.btn-delete-cat', function() {
+            deleteCategory(+this.dataset.id, this.dataset.name);
+        });
+
+        // Toggle активності
+        $(document).on('change', '.toggle-active-btn', function() {
+            toggleActive(+this.dataset.id, this.checked, this.dataset.hasChildren === '1', this.dataset.parentId);
+        });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  МОДАЛ  —  відкриття
+    // ════════════════════════════════════════════════════════════════════════
+    async function openCreateModal() {
+        document.getElementById('catId').value          = '';
+        document.getElementById('catHasChildren').value = '0';
+        document.getElementById('catName').value        = '';
+        document.getElementById('catIsActive').checked  = true;
+        document.getElementById('catModalTitle').textContent = 'Нова категорія';
+
+        await fillParentDropdown(null);
+        document.getElementById('catParent').value = '';
+        document.getElementById('parentCatHint').textContent = '';
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('catModal')).show();
+    }
+
+    async function openEditModal(data) {
+        const id         = data.id;
+        const hasChildren = data.hasChildren === '1';
+
+        document.getElementById('catId').value          = id;
+        document.getElementById('catHasChildren').value = hasChildren ? '1' : '0';
+        document.getElementById('catName').value        = data.name;
+        document.getElementById('catIsActive').checked  = data.active === 'true' || data.active === 'True';
+        document.getElementById('catModalTitle').textContent = 'Редагування категорії';
+
+        await fillParentDropdown(+id);
+
+        const parentSel = document.getElementById('catParent');
+        parentSel.value = data.parent || '';
+
+        // Якщо є діти — забороняємо призначати батька
+        const hint = document.getElementById('parentCatHint');
+        if (hasChildren) {
+            parentSel.disabled = true;
+            hint.textContent   = 'Категорія має підкатегорії — не можна призначити батьківську';
+            hint.className     = 'form-text text-warning';
+        } else {
+            parentSel.disabled = false;
+            hint.textContent   = '';
+        }
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('catModal')).show();
+    }
+
+    async function fillParentDropdown(excludeId) {
+        const resp = await fetch('/Admin/GetParentCategories');
+        const list = await resp.json();
+        allParentCats = list;
+
+        const sel = document.getElementById('catParent');
+        sel.innerHTML = '<option value="">— Це категорія верхнього рівня —</option>';
+        list
+            .filter(c => c.categoryID !== excludeId)
+            .forEach(c => {
+                const opt = document.createElement('option');
+                opt.value       = c.categoryID;
+                opt.textContent = c.name;
+                sel.appendChild(opt);
+            });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  CRUD
+    // ════════════════════════════════════════════════════════════════════════
+    async function saveCategory() {
+        const id         = document.getElementById('catId').value;
+        const name       = document.getElementById('catName').value.trim();
+        const parentId   = document.getElementById('catParent').value;
+        const isActive   = document.getElementById('catIsActive').checked;
+
+        if (!name) { showError("Введіть назву категорії"); return; }
+
+        const resp = await fetch('/Admin/SaveCategory', {
+            method : 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': getAntiforgeryToken()
+            },
+            body: JSON.stringify({
+                categoryID      : id ? +id : null,
+                name,
+                parentCategoryID: parentId ? +parentId : null,
+                isActive
+            })
+        });
+        const json = await resp.json();
+
+        if (json.success) {
+            bootstrap.Modal.getInstance(document.getElementById('catModal')).hide();
+            dtCats.ajax.reload(null, false);
+            Swal.fire({ icon:'success', title:'Збережено!', timer:1200, showConfirmButton:false });
+        } else {
+            showError(json.message || 'Помилка збереження');
+        }
+    }
+
+    async function deleteCategory(catId, catName) {
+        // Перевіряємо блокуючі умови
+        const checkResp = await fetch(`/Admin/CheckCategoryUsage?categoryId=${catId}`);
+        const check     = await checkResp.json();
+
+        if (check.hasChildren) {
+            await Swal.fire({
+                title : 'Неможливо видалити!',
+                html  : `Категорія <strong>${escHtml(catName)}</strong> має підкатегорії.<br>
+                         Спочатку видаліть або перенесіть всі підкатегорії.`,
+                icon  : 'error',
+                confirmButtonText: 'Зрозуміло'
+            });
+            return;
+        }
+
+        if (check.productsCount > 0) {
+            await Swal.fire({
+                title : 'Неможливо видалити!',
+                html  : `Категорія <strong>${escHtml(catName)}</strong> містить
+                         <strong>${check.productsCount}</strong> товарів.<br>
+                         Спочатку перенесіть або видаліть всі товари цієї категорії.`,
+                icon  : 'error',
+                confirmButtonText: 'Зрозуміло'
+            });
+            return;
+        }
+
+        const res = await Swal.fire({
+            title  : 'Видалити категорію?',
+            html   : `<strong>${escHtml(catName)}</strong> буде видалено назавжди.`,
+            icon   : 'warning',
+            showCancelButton : true,
+            confirmButtonText: 'Так, видалити',
+            cancelButtonText : 'Скасувати',
+            confirmButtonColor: '#dc3545'
+        });
+        if (!res.isConfirmed) return;
+
+        const resp = await fetch('/Admin/DeleteCategory', {
+            method : 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': getAntiforgeryToken()
+            },
+            body: JSON.stringify({ categoryID: catId })
+        });
+        const json = await resp.json();
+
+        if (json.success) {
+            dtCats.ajax.reload(null, false);
+            Swal.fire({ icon:'success', title:'Видалено!', timer:1200, showConfirmButton:false });
+        } else {
+            showError(json.message);
+        }
+    }
+
+    async function toggleActive(catId, isActive, hasChildren, parentId) {
+        let confirmMsg = '';
+
+        if (!isActive && hasChildren) {
+            confirmMsg = 'Деактивація батьківської категорії також деактивує всі її підкатегорії.';
+        } else if (isActive && parentId) {
+            confirmMsg = 'Активація підкатегорії також активує батьківську категорію.';
+        }
+
+        if (confirmMsg) {
+            const res = await Swal.fire({
+                title  : 'Підтвердіть дію',
+                html   : confirmMsg,
+                icon   : 'info',
+                showCancelButton : true,
+                confirmButtonText: 'Продовжити',
+                cancelButtonText : 'Скасувати'
+            });
+
+            if (!res.isConfirmed) {
+                // Повертаємо toggle назад
+                const toggle = document.getElementById(`toggle-${catId}`);
+                if (toggle) toggle.checked = !isActive;
+                return;
+            }
+        }
+
+        const resp = await fetch('/Admin/ToggleCategoryActive', {
+            method : 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': getAntiforgeryToken()
+            },
+            body: JSON.stringify({ categoryID: catId, isActive })
+        });
+        const json = await resp.json();
+
+        if (json.success) {
+            dtCats.ajax.reload(null, false);
+        } else {
+            showError(json.message);
+            const toggle = document.getElementById(`toggle-${catId}`);
+            if (toggle) toggle.checked = !isActive;
+        }
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  HELPERS
+    // ════════════════════════════════════════════════════════════════════════
+    function showError(msg) {
+        Swal.fire({ icon:'error', title:'Помилка', text: msg });
+    }
+    function escHtml(s) {
+        if (!s) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function getAntiforgeryToken() {
+        return document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+    }</script>
+}

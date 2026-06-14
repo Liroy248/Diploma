@@ -1,0 +1,322 @@
+﻿@{
+    var cat = ViewData["Category"] as Shop.Data.Models.Category;
+    var page = (int)(ViewData["Page"] ?? 1);
+    var slug = ViewData["Slug"] as string ?? "";
+    ViewData["Title"] = cat?.Name ?? "Категорія";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/css/product-card.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+}
+
+<div class="catalog-page">
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb" style="font-size:13px">
+            <li class="breadcrumb-item"><a href="/" style="color:var(--sh-accent)">Головна</a></li>
+            @if (cat?.ParentCategory != null)
+            {
+                <li class="breadcrumb-item">
+                    <a href="/Shop/Category/@cat.ParentCategory.Slug" style="color:var(--sh-accent)">
+                        @cat.ParentCategory.Name
+                    </a>
+                </li>
+            }
+            <li class="breadcrumb-item active" style="color:var(--sh-text-muted)">@cat?.Name</li>
+        </ol>
+    </nav>
+
+    <h1 class="fw-800 mb-4" style="font-size:26px;color:var(--sh-text)">@cat?.Name</h1>
+
+    <div class="row g-4 align-items-start">
+
+        <div class="col-lg-3 catalog-sidebar">
+            <div id="filtersContainer">
+                <div class="card filter-card mb-3">
+                    <div class="card-body text-center py-4" style="color:var(--sh-text-muted);font-size:13px">
+                        <div class="spinner-border spinner-border-sm me-2" style="color:var(--sh-accent)"></div>
+                        Завантаження фільтрів...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+                <button class="btn btn-outline-secondary btn-sm d-lg-none catalog-filter-btn"
+                        onclick="openFilterDrawer()">
+                    <i class="bi bi-sliders me-1"></i> Фільтри
+                    <span id="filterBadge" class="filter-badge ms-1" style="display:none">0</span>
+                </button>
+                <span class="text-muted small flex-grow-1" id="catalogTotal"></span>
+                <select class="form-select form-select-sm w-auto" id="catalogSort" onchange="onSortChange()"
+                        style="background:var(--sh-nav-bg);border-color:var(--sh-border);color:var(--sh-text)">
+                    <option value="new">Новинки</option>
+                    <option value="price_asc">Ціна ↑</option>
+                    <option value="price_desc">Ціна ↓</option>
+                    <option value="name_asc">Назва А-Я</option>
+                </select>
+            </div>
+
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-xl-4 g-3 catalog-grid" id="catalogGrid">
+                @for (int i = 0; i < 10; i++)
+                {
+                    <div class="col">
+                        <div class="pc-skeleton card border overflow-hidden h-100"
+                             style="background:var(--sh-nav-bg)!important;border-color:var(--sh-border)!important">
+                            <div class="placeholder-glow">
+                                <span class="placeholder w-100 d-block" style="height:180px"></span>
+                            </div>
+                            <div class="card-body d-flex flex-column gap-2 p-3">
+                                <span class="placeholder col-10 rounded"></span>
+                                <span class="placeholder col-7 rounded"></span>
+                                <span class="placeholder col-5 rounded" style="height:20px"></span>
+                                <span class="placeholder w-100 rounded" style="height:32px"></span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-center mt-4" id="loadMoreWrap" style="display:none!important">
+                <button class="btn btn-outline-secondary px-4" id="loadMoreBtn" onclick="loadMore()">
+                    Завантажити ще
+                </button>
+            </div>
+
+            <div class="d-flex justify-content-center gap-1 flex-wrap mt-3" id="catalogPagination"></div>
+
+        </div>
+    </div>
+</div>
+
+<div class="filter-drawer-overlay" id="filterOverlay" onclick="closeFilterDrawer()"></div>
+<div class="filter-drawer" id="filterDrawer">
+    <div class="filter-drawer-header">
+        <span class="filter-drawer-title">Фільтри</span>
+        <button class="filter-drawer-close" onclick="closeFilterDrawer()">&times;</button>
+    </div>
+    <div class="filter-drawer-body" id="filterDrawerBody"></div>
+    <div class="filter-drawer-footer">
+        <button class="btn w-100" style="background:var(--sh-accent);color:var(--sh-login-color);font-weight:700"
+                onclick="applyFilters();closeFilterDrawer()">
+            Показати результати
+        </button>
+        <button class="btn btn-outline-secondary" onclick="resetFilters()">Скинути</button>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/product-card.js" asp-append-version="true"></script>
+    <script>
+const CAT_SLUG = '@Html.Raw(slug)';
+let catPage    = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(page));
+let catSort    = 'new';
+let catFilters = { attributes: {}, priceMin: null, priceMax: null, inStock: false };
+let catPriceMin = 0, catPriceMax = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadFilters();
+    loadProducts(catPage, false);
+});
+
+async function loadFilters() {
+    try {
+        const resp  = await fetch('/Shop/GetCategoryFilters', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ slug: CAT_SLUG })
+        });
+        const data  = await resp.json();
+        catPriceMin = Math.floor(data.priceMin);
+        catPriceMax = Math.ceil(data.priceMax);
+        catFilters.priceMin = catPriceMin;
+        catFilters.priceMax = catPriceMax;
+        const html = buildFiltersHTML(data);
+        document.getElementById('filtersContainer').innerHTML  = html;
+        document.getElementById('filterDrawerBody').innerHTML  = html;
+    } catch {}
+}
+
+function buildFiltersHTML(data) {
+    let html = `
+    <div class="card filter-card mb-2">
+        <div class="card-header" onclick="toggleFilter(this)">
+            Наявність <i class="bi bi-chevron-down"></i>
+        </div>
+        <div class="card-body">
+            <label class="filter-option">
+                <input type="checkbox" id="filterInStock" onchange="applyFilters()">
+                <span class="filter-checkbox"></span> Тільки в наявності
+            </label>
+        </div>
+    </div>
+    <div class="card filter-card mb-2">
+        <div class="card-header" onclick="toggleFilter(this)">
+            Ціна <i class="bi bi-chevron-down"></i>
+        </div>
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-2">
+                <input type="number" class="price-input" id="filterPriceMin"
+                       value="${catPriceMin}" onchange="applyFilters()">
+                <span class="text-muted">—</span>
+                <input type="number" class="price-input" id="filterPriceMax"
+                       value="${catPriceMax}" onchange="applyFilters()">
+            </div>
+        </div>
+    </div>`;
+
+    data.attributes?.forEach(attr => {
+        html += `<div class="card filter-card mb-2">
+            <div class="card-header" onclick="toggleFilter(this)">
+                ${esc(attr.name)} <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="card-body">`;
+        attr.options.forEach(opt => {
+            const dot = attr.displayType === 'color' && opt.colorHex
+                ? `<span class="filter-color-dot" style="background:${esc(opt.colorHex)}"></span>` : '';
+            html += `<label class="filter-option">
+                <input type="checkbox" data-attr="${attr.attributeID}" data-opt="${opt.optionID}" onchange="applyFilters()">
+                <span class="filter-checkbox"></span>${dot}${esc(opt.value)}
+                <span class="filter-count">${opt.count}</span>
+            </label>`;
+        });
+        html += `</div></div>`;
+    });
+
+    html += `<button class="btn btn-sm btn-outline-danger w-100 mt-1" onclick="resetFilters()">
+        <i class="bi bi-x-circle me-1"></i> Скинути фільтри
+    </button>`;
+    return html;
+}
+
+function toggleFilter(header) {
+    header.classList.toggle('collapsed');
+    header.nextElementSibling.style.display = header.classList.contains('collapsed') ? 'none' : '';
+}
+
+function applyFilters() {
+    const attrs = {};
+    document.querySelectorAll('[data-attr][data-opt]:checked').forEach(cb => {
+        const aid = +cb.dataset.attr;
+        if (!attrs[aid]) attrs[aid] = [];
+        attrs[aid].push(+cb.dataset.opt);
+    });
+    catFilters.attributes = attrs;
+    catFilters.inStock    = document.getElementById('filterInStock')?.checked || false;
+    catFilters.priceMin   = +document.getElementById('filterPriceMin')?.value || catPriceMin;
+    catFilters.priceMax   = +document.getElementById('filterPriceMax')?.value || catPriceMax;
+    const count = Object.values(attrs).flat().length + (catFilters.inStock ? 1 : 0);
+    const badge = document.getElementById('filterBadge');
+    if (badge) { badge.textContent = count; badge.style.display = count > 0 ? 'inline' : 'none'; }
+    catPage = 1;
+    loadProducts(1, false);
+}
+
+function resetFilters() {
+    document.querySelectorAll('[data-attr][data-opt]').forEach(cb => cb.checked = false);
+    const el = document.getElementById('filterInStock'); if (el) el.checked = false;
+    const mn = document.getElementById('filterPriceMin'); if (mn) mn.value = catPriceMin;
+    const mx = document.getElementById('filterPriceMax'); if (mx) mx.value = catPriceMax;
+    catFilters = { attributes: {}, priceMin: catPriceMin, priceMax: catPriceMax, inStock: false };
+    const badge = document.getElementById('filterBadge');
+    if (badge) badge.style.display = 'none';
+    catPage = 1;
+    loadProducts(1, false);
+}
+
+async function loadProducts(page, append) {
+    if (!append) {
+        document.getElementById('catalogGrid').innerHTML =
+            Array(8).fill(0).map(() => `<div class="col"><div class="pc-skeleton card border overflow-hidden h-100"
+                style="background:var(--sh-nav-bg)!important;border-color:var(--sh-border)!important">
+                <div class="placeholder-glow"><span class="placeholder w-100 d-block" style="height:180px"></span></div>
+                <div class="card-body d-flex flex-column gap-2 p-3">
+                    <span class="placeholder col-10 rounded"></span>
+                    <span class="placeholder col-7 rounded"></span>
+                    <span class="placeholder col-5 rounded" style="height:20px"></span>
+                    <span class="placeholder w-100 rounded" style="height:32px"></span>
+                </div></div></div>`).join('');
+        document.getElementById('catalogPagination').innerHTML = '';
+        document.getElementById('loadMoreWrap').style.display = 'none';
+    }
+
+    try {
+        const resp = await fetch('/Shop/GetCategoryPageProducts', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+                slug: CAT_SLUG, page, sort: catSort,
+                inStock   : catFilters.inStock || null,
+                priceMin  : catFilters.priceMin,
+                priceMax  : catFilters.priceMax,
+                attributes: Object.keys(catFilters.attributes).length ? catFilters.attributes : null
+            })
+        });
+        const data = await resp.json();
+        document.getElementById('catalogTotal').textContent = `Знайдено ${data.total} товарів`;
+
+        if (!data.products.length && !append) {
+            document.getElementById('catalogGrid').innerHTML = `
+            <div class="catalog-empty">
+                <i class="bi bi-search"></i>
+                <div class="catalog-empty-title">Нічого не знайдено</div>
+                <div>Спробуйте змінити фільтри</div>
+            </div>`;
+            return;
+        }
+
+        const grid = document.getElementById('catalogGrid');
+        const wrap = p => `<div class="col">${ProductCard.build(p)}</div>`;
+        if (append) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = data.products.map(wrap).join('');
+            while (tmp.firstChild) grid.appendChild(tmp.firstChild);
+        } else {
+            grid.innerHTML = data.products.map(wrap).join('');
+        }
+
+        const lmw = document.getElementById('loadMoreWrap');
+        lmw.style.display = page < data.pages ? 'flex' : 'none';
+        const btn = document.getElementById('loadMoreBtn');
+        if (btn) btn.disabled = false;
+
+        renderPagination(page, data.pages);
+        history.replaceState(null, '', page > 1 ? `/Shop/Category/${CAT_SLUG}/${page}` : `/Shop/Category/${CAT_SLUG}`);
+    } catch {}
+}
+
+function renderPagination(current, total) {
+    if (total <= 1) { document.getElementById('catalogPagination').innerHTML = ''; return; }
+    let html = '';
+    if (current > 1) html += `<button class="btn btn-outline-secondary btn-sm catalog-page-btn" onclick="goToPage(${current-1})">‹</button>`;
+    for (let i = 1; i <= total; i++) {
+        if (i === 1 || i === total || Math.abs(i-current) <= 2)
+            html += `<button class="btn btn-outline-secondary btn-sm catalog-page-btn ${i===current?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+        else if (Math.abs(i-current) === 3)
+            html += `<button class="btn btn-sm" style="pointer-events:none;opacity:.4">…</button>`;
+    }
+    if (current < total) html += `<button class="btn btn-outline-secondary btn-sm catalog-page-btn" onclick="goToPage(${current+1})">›</button>`;
+    document.getElementById('catalogPagination').innerHTML = html;
+}
+
+function goToPage(p) { catPage = p; loadProducts(p, false); window.scrollTo({top:0,behavior:'smooth'}); }
+function loadMore() { document.getElementById('loadMoreBtn').disabled = true; catPage++; loadProducts(catPage, true); }
+function onSortChange() { catSort = document.getElementById('catalogSort').value; catPage = 1; loadProducts(1, false); }
+function openFilterDrawer() {
+    document.getElementById('filterOverlay').classList.add('open');
+    document.getElementById('filterDrawer').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeFilterDrawer() {
+    document.getElementById('filterOverlay').classList.remove('open');
+    document.getElementById('filterDrawer').classList.remove('open');
+    document.body.style.overflow = '';
+}
+function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+    </script>
+}

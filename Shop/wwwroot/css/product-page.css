@@ -1,0 +1,472 @@
+﻿/* ================================================================
+   product-page.css  —  ToXic shop  |  Сторінка товару
+================================================================ */
+
+.product-page {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 24px;
+}
+
+/* ── Галерея ── */
+.pg-gallery {
+    position: sticky;
+    top: 80px;
+}
+
+.pg-main-img-wrap {
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--sh-icon-bg);
+    aspect-ratio: 1 / 1;
+    position: relative;
+}
+
+.pg-main-img-track {
+    display: flex;
+    height: 100%;
+    transition: transform .35s ease;
+}
+
+.pg-main-img-slide {
+    min-width: 100%;
+    height: 100%;
+    object-fit: contain;
+    flex-shrink: 0;
+    cursor: zoom-in;
+    background: var(--sh-icon-bg);
+}
+
+.pg-main-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    color: var(--sh-text-muted);
+}
+
+/* Мініатюри */
+.pg-thumbs {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.pg-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    cursor: pointer;
+    background: var(--sh-icon-bg);
+    flex-shrink: 0;
+    transition: border-color .15s;
+}
+
+    .pg-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .pg-thumb.active {
+        border-color: var(--sh-accent);
+    }
+
+/* ── Права панель ── */
+.pg-info {
+    padding-left: 32px;
+}
+
+.pg-category {
+    font-size: 13px;
+    color: var(--sh-text-muted);
+    margin-bottom: 6px;
+}
+
+.pg-name {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--sh-text);
+    line-height: 1.25;
+    margin-bottom: 12px;
+}
+
+.pg-desc {
+    font-size: 14px;
+    color: var(--sh-text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* Ціна */
+.pg-price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.pg-price {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--sh-accent);
+}
+
+.pg-price-old {
+    font-size: 18px;
+    color: var(--sh-text-muted);
+    text-decoration: line-through;
+}
+
+.pg-badge-sale {
+    background: #dc2626;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+}
+
+/* Атрибути */
+.pg-attr-section {
+    margin-bottom: 16px;
+}
+
+.pg-attr-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sh-text-muted);
+    margin-bottom: 8px;
+}
+
+    .pg-attr-label span {
+        color: var(--sh-text);
+        font-weight: 700;
+    }
+
+.pg-swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    outline: 2px solid transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: outline-color .15s;
+}
+
+    .pg-swatch.active {
+        outline-color: var(--sh-accent);
+        outline-offset: 2px;
+    }
+
+    .pg-swatch.pg-disabled {
+        opacity: .35;
+    }
+
+.pg-swatch-photo {
+    overflow: hidden;
+    background: var(--sh-icon-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pg-pill {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1.5px solid var(--sh-border) !important;
+    background: var(--sh-bg) !important;
+    color: var(--sh-text) !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+
+    .pg-pill.active {
+        border-color: var(--sh-accent) !important;
+        color: var(--sh-accent) !important;
+        background: var(--sh-nav-hover-bg) !important;
+    }
+
+    .pg-pill.pg-disabled {
+        opacity: .4;
+        text-decoration: line-through;
+    }
+
+/* Лічильник кількості */
+.pg-qty-wrap {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--sh-border);
+    border-radius: 10px;
+    overflow: hidden;
+    width: fit-content;
+}
+
+.pg-qty-btn {
+    width: 40px;
+    height: 44px;
+    border: none;
+    background: var(--sh-icon-bg);
+    color: var(--sh-text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s;
+    flex-shrink: 0;
+}
+
+    .pg-qty-btn:hover {
+        background: var(--sh-icon-hover-bg);
+    }
+
+.pg-qty-input {
+    width: 52px;
+    height: 44px;
+    border: none;
+    border-left: 1.5px solid var(--sh-border);
+    border-right: 1.5px solid var(--sh-border);
+    background: var(--sh-bg);
+    color: var(--sh-text);
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+}
+
+/* Кнопка кошика */
+.pg-cart-btn {
+    height: 52px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+    border: none;
+    background: var(--sh-accent);
+    color: var(--sh-login-color);
+    cursor: pointer;
+    transition: opacity .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+    .pg-cart-btn:hover {
+        opacity: .88;
+    }
+
+    .pg-cart-btn:disabled {
+        background: var(--sh-icon-bg);
+        color: var(--sh-text-muted);
+        cursor: not-allowed;
+    }
+
+/* Наявність */
+.pg-stock {
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pg-stock-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* ── Таби ── */
+.pg-tabs .nav-link {
+    color: var(--sh-text-muted);
+    font-weight: 600;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 16px;
+    background: none;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+}
+
+    .pg-tabs .nav-link.active {
+        color: var(--sh-accent);
+        border-bottom-color: var(--sh-accent);
+    }
+
+.pg-tab-content {
+    padding: 20px 0;
+}
+
+/* Характеристики таблиця */
+.pg-attrs-table td {
+    padding: 8px 12px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--sh-border);
+    color: var(--sh-text);
+}
+
+    .pg-attrs-table td:first-child {
+        color: var(--sh-text-muted);
+        width: 180px;
+    }
+
+/* ── AI таб ── */
+.pg-ai-pets-carousel {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 2px 12px;
+}
+
+    .pg-ai-pets-carousel::-webkit-scrollbar {
+        display: none;
+    }
+
+.pg-ai-pet-card {
+    flex-shrink: 0;
+    width: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 10px 8px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: var(--sh-nav-bg);
+    transition: border-color .15s, background .15s;
+    text-align: center;
+}
+
+    .pg-ai-pet-card:hover {
+        background: var(--sh-nav-hover-bg);
+    }
+
+    .pg-ai-pet-card.active {
+        border-color: var(--sh-accent);
+        background: var(--sh-nav-hover-bg);
+    }
+
+    .pg-ai-pet-card.loading {
+        opacity: .6;
+        pointer-events: none;
+    }
+
+.pg-ai-pet-photo {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--sh-icon-bg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--sh-text-muted);
+    flex-shrink: 0;
+}
+
+    .pg-ai-pet-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.pg-ai-pet-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sh-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 84px;
+}
+
+.pg-ai-pet-species {
+    font-size: 11px;
+    color: var(--sh-text-muted);
+}
+
+/* AI результат */
+.pg-ai-result {
+    background: var(--sh-nav-bg);
+    border: 1px solid var(--sh-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--sh-text);
+}
+
+.pg-ai-result-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sh-accent);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pg-ai-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--sh-text-muted);
+    font-size: 14px;
+    padding: 12px 0;
+}
+
+.pg-ai-not-auth {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--sh-text-muted);
+}
+
+    .pg-ai-not-auth i {
+        font-size: 36px;
+        opacity: .35;
+    }
+
+.pg-ai-no-pets {
+    font-size: 14px;
+    color: var(--sh-text-muted);
+    line-height: 1.6;
+    padding: 8px 0;
+}
+
+/* ── Мобільний ── */
+@media (max-width: 768px) {
+    .product-page {
+        padding: 0 12px;
+        margin: 16px auto;
+    }
+
+    .pg-info {
+        padding-left: 0;
+        margin-top: 20px;
+    }
+
+    .pg-name {
+        font-size: 20px;
+    }
+
+    .pg-price {
+        font-size: 26px;
+    }
+}

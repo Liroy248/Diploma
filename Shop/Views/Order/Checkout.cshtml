@@ -1,0 +1,463 @@
+﻿@{
+    ViewData["Title"] = "Оформлення замовлення";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isAuth = User.Identity?.IsAuthenticated ?? false;
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/css/checkout.css" asp-append-version="true" />
+}
+
+<div class="checkout-page">
+    <div class="checkout-wrap">
+
+        <div class="checkout-form-col">
+
+            <div class="co-card">
+                <div class="co-card-title">
+                    <i class="bi bi-person"></i> Контактні дані
+                </div>
+                <div class="co-grid">
+                    <div class="co-field">
+                        <label class="co-label">Прізвище <span class="co-req">*</span></label>
+                        <input type="text" class="co-input" id="coLastName"
+                               placeholder="Іваненко" value="@ViewBag.LastName">
+                    </div>
+                    <div class="co-field">
+                        <label class="co-label">Ім'я <span class="co-req">*</span></label>
+                        <input type="text" class="co-input" id="coFirstName"
+                               placeholder="Іван" value="@ViewBag.FirstName">
+                    </div>
+                    <div class="co-field">
+                        <label class="co-label">По батькові</label>
+                        <input type="text" class="co-input" id="coMiddleName"
+                               placeholder="Іванович">
+                    </div>
+                    <div class="co-field">
+                        <label class="co-label">Телефон <span class="co-req">*</span></label>
+                        <input type="tel" class="co-input" id="coPhone"
+                               placeholder="+380 XX XXX XX XX" value="@ViewBag.Phone">
+                    </div>
+                    <div class="co-field co-field--wide">
+                        <label class="co-label">Email</label>
+                        <input type="email" class="co-input" id="coEmail"
+                               placeholder="email@example.com" value="@ViewBag.Email">
+                    </div>
+                </div>
+            </div>
+
+            <div class="co-card">
+                <div class="co-card-title">
+                    <i class="bi bi-truck"></i> Доставка
+                </div>
+
+                <div class="co-label mb-2">Служба доставки</div>
+                <div class="co-radio-group mb-3" id="coDeliveryType">
+                    <label class="co-radio active" data-val="nova_poshta">
+                        <input type="radio" name="deliveryType" value="nova_poshta" checked hidden>
+                        <i class="bi bi-box-seam"></i> Нова Пошта
+                    </label>
+                    <label class="co-radio" data-val="ukrposhta">
+                        <input type="radio" name="deliveryType" value="ukrposhta" hidden>
+                        <i class="bi bi-mailbox"></i> Укрпошта
+                    </label>
+                </div>
+
+                <div class="co-label mb-2">Спосіб доставки</div>
+                <div class="co-radio-group mb-3" id="coDeliveryMethod">
+                    <label class="co-radio active" data-val="warehouse">
+                        <input type="radio" name="deliveryMethod" value="warehouse" checked hidden>
+                        <i class="bi bi-building"></i> Відділення
+                    </label>
+                    <label class="co-radio" data-val="address">
+                        <input type="radio" name="deliveryMethod" value="address" hidden>
+                        <i class="bi bi-geo-alt"></i> Адресна доставка
+                    </label>
+                </div>
+
+                @if (isAuth)
+                {
+                    <div id="coSavedAddresses" style="display:none" class="mb-3">
+                        <div class="co-label mb-2">Збережені адреси</div>
+                        <div id="coAddressList" class="co-address-list"></div>
+                        <button type="button" class="co-address-new-btn" id="coNewAddressBtn"
+                                onclick="coToggleNewAddress()">
+                            <i class="bi bi-plus"></i> Ввести нову адресу
+                        </button>
+                    </div>
+                }
+
+                <div id="coAddressFields" class="co-grid">
+                    <div class="co-field">
+                        <label class="co-label">Місто <span class="co-req">*</span></label>
+                        <input type="text" class="co-input" id="coCity" placeholder="Київ">
+                    </div>
+                    <div class="co-field" id="coAddressWrap">
+                        <label class="co-label" id="coAddressLabel">
+                            Номер відділення <span class="co-req">*</span>
+                        </label>
+                        <input type="text" class="co-input" id="coAddress"
+                               placeholder="№ 1 (до 30 кг)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="co-card">
+                <div class="co-card-title">
+                    <i class="bi bi-credit-card"></i> Оплата
+                </div>
+                <div class="co-radio-group co-radio-group--col" id="coPayment">
+                    <label class="co-radio active" data-val="cash_on_delivery">
+                        <input type="radio" name="payment" value="cash_on_delivery" checked hidden>
+                        <i class="bi bi-cash"></i> Оплата при отриманні
+                    </label>
+                    <label class="co-radio" data-val="cod">
+                        <input type="radio" name="payment" value="cod" hidden>
+                        <i class="bi bi-truck"></i> Накладений платіж
+                    </label>
+                    <label class="co-radio" data-val="liqpay">
+                        <input type="radio" name="payment" value="liqpay" hidden>
+                        <i class="bi bi-phone"></i> LiqPay (онлайн)
+                    </label>
+                </div>
+            </div>
+
+            <div class="co-card">
+                <div class="co-card-title">
+                    <i class="bi bi-chat-left-text"></i> Додатково
+                </div>
+                <div class="co-field mb-3">
+                    <label class="co-label">Коментар до замовлення</label>
+                    <textarea class="co-input co-textarea" id="coComment" rows="3"
+                              placeholder="Побажання, уточнення..."></textarea>
+                </div>
+                <label class="co-checkbox">
+                    <input type="checkbox" id="coNoCall">
+                    <span class="co-checkbox-box"></span>
+                    Не дзвоніть мені для підтвердження замовлення
+                </label>
+            </div>
+
+        </div>
+
+        <div class="checkout-summary-col">
+            <div class="co-card co-card--sticky">
+                <div class="co-card-title">
+                    <i class="bi bi-cart3"></i> Ваше замовлення
+                </div>
+
+                <div id="coCartItems">
+                    <div class="co-loading">
+                        <i class="bi bi-arrow-repeat co-spin"></i> Завантаження...
+                    </div>
+                </div>
+
+                <div id="coSummary" style="display:none">
+                    <div class="co-divider"></div>
+                    <div class="co-summary-row">
+                        <span>Товари (<span id="coItemsCount">0</span>)</span>
+                        <span id="coItemsTotal">0 ₴</span>
+                    </div>
+                    <div class="co-summary-row">
+                        <span>Доставка</span>
+                        <span style="color:var(--sh-accent)">Безкоштовно</span>
+                    </div>
+                    <div class="co-summary-row co-summary-row--total">
+                        <span>Разом</span>
+                        <span id="coTotal">0 ₴</span>
+                    </div>
+
+                    <button class="co-submit-btn" id="coSubmitBtn" onclick="placeOrder()">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Оформити замовлення
+                    </button>
+
+                    <div id="coError" class="co-error" style="display:none"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section scripts {
+    <script>
+const CO_IS_AUTH = @Html.Raw(isAuth ? "true" : "false");
+
+let coCartItems      = [];
+let coCart           = [];
+let coShowNewAddress = false;
+
+document.addEventListener('DOMContentLoaded', () => {
+    initRadioGroups();
+    initDeliveryMethodSwitch();
+    loadCart();
+    if (CO_IS_AUTH) loadSavedAddresses();
+});
+
+// ── Radio groups ─────────────────────────────────────────
+function initRadioGroups() {
+    document.querySelectorAll('.co-radio-group').forEach(group => {
+        group.querySelectorAll('.co-radio').forEach(label => {
+            label.addEventListener('click', () => {
+                group.querySelectorAll('.co-radio').forEach(l => l.classList.remove('active'));
+                label.classList.add('active');
+                label.querySelector('input').checked = true;
+            });
+        });
+    });
+}
+
+// ── Перемикання відділення/адреса ────────────────────────
+function initDeliveryMethodSwitch() {
+    document.getElementById('coDeliveryMethod').addEventListener('click', e => {
+        const label = e.target.closest('.co-radio');
+        if (!label) return;
+        const method    = label.dataset.val;
+        const addrLabel = document.getElementById('coAddressLabel');
+        const addrInput = document.getElementById('coAddress');
+        if (method === 'warehouse') {
+            addrLabel.innerHTML   = 'Номер відділення <span class="co-req">*</span>';
+            addrInput.placeholder = '№ 1 (до 30 кг)';
+        } else {
+            addrLabel.innerHTML   = 'Вулиця та будинок <span class="co-req">*</span>';
+            addrInput.placeholder = 'вул. Хрещатик, 1';
+        }
+    });
+}
+
+// ── Збережені адреси ─────────────────────────────────────
+async function loadSavedAddresses() {
+    try {
+        const resp      = await fetch('/Account/GetAddresses');
+        const addresses = await resp.json();
+        if (!addresses.length) return;
+
+        const wrap = document.getElementById('coSavedAddresses');
+        const list = document.getElementById('coAddressList');
+        wrap.style.display = '';
+
+        list.innerHTML = addresses.map(a => `
+        <div class="co-address-card ${a.isDefault ? 'active' : ''}"
+             data-city="${esc(a.city)}"
+             data-address="${esc(a.street + ', ' + a.building)}"
+             onclick="coSelectAddress(this)">
+            <i class="bi bi-geo-alt"></i>
+            <div>
+                <div class="co-address-card-main">${esc(a.city)}, ${esc(a.street)}, ${esc(a.building)}</div>
+                ${a.isDefault ? '<div class="co-address-card-badge">Основна</div>' : ''}
+            </div>
+        </div>`).join('');
+
+        // Підставляємо дефолтну адресу і ховаємо поля ручного вводу
+        const def = addresses.find(a => a.isDefault) || addresses[0];
+        if (def) {
+            document.getElementById('coCity').value    = def.city;
+            document.getElementById('coAddress').value = def.street + ', ' + def.building;
+            document.getElementById('coAddressFields').style.display = 'none';
+        }
+    } catch {}
+}
+
+function coSelectAddress(el) {
+    document.querySelectorAll('.co-address-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('coCity').value    = el.dataset.city;
+    document.getElementById('coAddress').value = el.dataset.address;
+    // Ховаємо поля ручного вводу
+    document.getElementById('coAddressFields').style.display = 'none';
+    coShowNewAddress = false;
+    document.getElementById('coNewAddressBtn').innerHTML =
+        '<i class="bi bi-plus"></i> Ввести нову адресу';
+}
+
+function coToggleNewAddress() {
+    coShowNewAddress = !coShowNewAddress;
+    document.getElementById('coAddressFields').style.display = coShowNewAddress ? '' : 'none';
+
+    if (coShowNewAddress) {
+        // Знімаємо вибір з карток
+        document.querySelectorAll('.co-address-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('coCity').value    = '';
+        document.getElementById('coAddress').value = '';
+        document.getElementById('coNewAddressBtn').innerHTML =
+            '<i class="bi bi-x"></i> Скасувати';
+    } else {
+        document.getElementById('coNewAddressBtn').innerHTML =
+            '<i class="bi bi-plus"></i> Ввести нову адресу';
+    }
+}
+
+// ── Кошик ────────────────────────────────────────────────
+async function loadCart() {
+    coCart = [];
+    try { coCart = JSON.parse(localStorage.getItem('toxic-cart') || '[]'); } catch {}
+
+    if (!coCart.length) {
+        document.getElementById('coCartItems').innerHTML =
+            `<div class="co-empty">
+                <i class="bi bi-cart-x"></i>
+                Кошик порожній.<br>
+                <a href="/" style="color:var(--sh-accent)">Повернутися до покупок</a>
+             </div>`;
+        return;
+    }
+
+    try {
+        const resp = await fetch('/Shop/GetCartDetails', {
+            method : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body   : JSON.stringify(coCart.map(i => ({ variantID: i.variantID, qty: i.qty || 1 })))
+        });
+        coCartItems = await resp.json();
+        renderCartItems();
+    } catch {
+        document.getElementById('coCartItems').innerHTML =
+            `<div class="co-error">Помилка завантаження кошика</div>`;
+    }
+}
+
+function renderCartItems() {
+    const el = document.getElementById('coCartItems');
+    if (!coCartItems.length) {
+        el.innerHTML = `<div class="co-empty"><i class="bi bi-cart-x"></i> Кошик порожній</div>`;
+        return;
+    }
+    el.innerHTML = coCartItems.map(item => `
+    <div class="co-item" data-variant="${item.variantID}">
+        ${item.imageUrl
+            ? `<img class="co-item-img" src="${esc(item.imageUrl)}" alt="${esc(item.name)}">`
+            : `<div class="co-item-img co-item-img--empty"><i class="bi bi-image"></i></div>`}
+        <div class="co-item-info">
+            <div class="co-item-name">${esc(item.name)}</div>
+            <div class="co-item-meta">${esc(item.sku)}</div>
+            <div class="co-item-qty-wrap">
+                <button class="co-qty-btn" onclick="coChangeQty(${item.variantID}, -1)">−</button>
+                <span class="co-qty-val" id="co-qty-${item.variantID}">${item.qty}</span>
+                <button class="co-qty-btn" onclick="coChangeQty(${item.variantID}, 1)">+</button>
+            </div>
+        </div>
+        <div class="co-item-right">
+            <div class="co-item-price" id="co-price-${item.variantID}">
+                ${fmtPrice(item.price * item.qty)} ₴
+            </div>
+            ${item.oldPrice != null
+                ? `<div class="co-item-old">${fmtPrice(item.oldPrice * item.qty)} ₴</div>`
+                : ''}
+            <button class="co-item-remove" onclick="coRemoveItem(${item.variantID})">
+                <i class="bi bi-trash3"></i>
+            </button>
+        </div>
+    </div>`).join('');
+    updateSummary();
+}
+
+function updateSummary() {
+    const total = coCartItems.reduce((s, i) => s + i.price * i.qty, 0);
+    const count = coCartItems.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('coItemsCount').textContent = count;
+    document.getElementById('coItemsTotal').textContent = fmtPrice(total) + ' ₴';
+    document.getElementById('coTotal').textContent      = fmtPrice(total) + ' ₴';
+    document.getElementById('coSummary').style.display  = coCartItems.length ? '' : 'none';
+}
+
+function coChangeQty(variantId, dir) {
+    const item = coCartItems.find(i => i.variantID === variantId);
+    if (!item) return;
+    item.qty = Math.max(1, item.qty + dir);
+    const cart = coCart.map(i => i.variantID === variantId ? { ...i, qty: item.qty } : i);
+    coCart = cart;
+    localStorage.setItem('toxic-cart', JSON.stringify(cart));
+    window.ToxicCart?.updateBadge();
+    document.getElementById(`co-qty-${variantId}`).textContent  = item.qty;
+    document.getElementById(`co-price-${variantId}`).textContent = fmtPrice(item.price * item.qty) + ' ₴';
+    updateSummary();
+}
+
+function coRemoveItem(variantId) {
+    coCartItems = coCartItems.filter(i => i.variantID !== variantId);
+    coCart      = coCart.filter(i => i.variantID !== variantId);
+    localStorage.setItem('toxic-cart', JSON.stringify(coCart));
+    window.ToxicCart?.updateBadge();
+    renderCartItems();
+}
+
+// ── Оформлення ───────────────────────────────────────────
+async function placeOrder() {
+    hideError();
+
+    const firstName  = document.getElementById('coFirstName').value.trim();
+    const lastName   = document.getElementById('coLastName').value.trim();
+    const phone      = document.getElementById('coPhone').value.trim();
+    const email      = document.getElementById('coEmail').value.trim();
+    const middleName = document.getElementById('coMiddleName').value.trim();
+    const city       = document.getElementById('coCity').value.trim();
+    const address    = document.getElementById('coAddress').value.trim();
+    const comment    = document.getElementById('coComment').value.trim();
+    const noCall     = document.getElementById('coNoCall').checked;
+
+    const deliveryType   = document.querySelector('#coDeliveryType .co-radio.active')?.dataset.val   || 'nova_poshta';
+    const deliveryMethod = document.querySelector('#coDeliveryMethod .co-radio.active')?.dataset.val || 'warehouse';
+    const paymentMethod  = document.querySelector('#coPayment .co-radio.active')?.dataset.val        || 'cash_on_delivery';
+
+    if (!firstName)          return showError("Вкажіть ім'я");
+    if (!phone)              return showError('Вкажіть телефон');
+    if (!city)               return showError('Вкажіть місто');
+    if (!address)            return showError('Вкажіть адресу або номер відділення');
+    if (!coCartItems.length) return showError('Кошик порожній');
+
+    const btn = document.getElementById('coSubmitBtn');
+    btn.disabled  = true;
+    btn.innerHTML = '<i class="bi bi-arrow-repeat co-spin me-2"></i> Оформлення...';
+
+    try {
+        const resp = await fetch('/Order/PlaceOrder', {
+            method : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body   : JSON.stringify({
+                firstName, lastName, middleName, phone, email,
+                deliveryType, deliveryMethod,
+                deliveryCity   : city,
+                deliveryAddress: address,
+                paymentMethod, comment, noCall,
+                items: coCartItems.map(i => ({ variantID: i.variantID, qty: i.qty }))
+            })
+        });
+        const json = await resp.json();
+
+        if (json.success) {
+            localStorage.removeItem('toxic-cart');
+            window.ToxicCart?.updateBadge();
+            window.location.href = `/Order/Success/${json.orderNumber}`;
+        } else {
+            showError(json.error || 'Помилка оформлення');
+            btn.disabled  = false;
+            btn.innerHTML = '<i class="bi bi-check-circle me-2"></i> Оформити замовлення';
+        }
+    } catch {
+        showError('Помилка мережі. Спробуйте ще раз.');
+        btn.disabled  = false;
+        btn.innerHTML = '<i class="bi bi-check-circle me-2"></i> Оформити замовлення';
+    }
+}
+
+function showError(msg) {
+    const el = document.getElementById('coError');
+    el.textContent   = msg;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function hideError() {
+    document.getElementById('coError').style.display = 'none';
+}
+
+function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtPrice(p) {
+    if (p == null) return '—';
+    return Number(p).toLocaleString('uk-UA', { minimumFractionDigits:0, maximumFractionDigits:2 });
+}
+    </script>
+}

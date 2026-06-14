@@ -1,0 +1,106 @@
+﻿@{
+    Layout = "_AuthLayout";
+    ViewData["Title"]    = "Підтвердження телефону";
+    ViewData["Subtitle"] = "Підтвердіть свій номер";
+
+    var stubCode = ViewBag.StubCode as string;
+    var phone    = ViewBag.Phone as string ?? "";
+}
+
+<div class="auth-card text-center">
+
+    <div class="code-icon">
+        <i class="bi bi-phone-fill"></i>
+    </div>
+
+    <p class="mb-1 fw-semibold">@phone</p>
+    <p class="small mb-3" style="color: var(--sh-text-muted);">
+        Ми надіслали 6-значний код на цей номер.
+        <br />Введіть його нижче щоб підтвердити.
+    </p>
+
+    @if (!string.IsNullOrEmpty(stubCode))
+    {
+    <div class="stub-box mb-3" onclick="fillCode('@stubCode')">
+        <div class="stub-label">
+            <i class="bi bi-bug-fill me-1"></i>DEV · SMS-заглушка · натисніть щоб вставити
+        </div>
+        <div class="stub-code">@stubCode</div>
+    </div>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+    {
+    <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small text-start mb-3">
+        <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+        <span>@ViewBag.Error</span>
+    </div>
+    }
+
+    <form method="post" asp-action="VerifyPhone" asp-controller="Auth">
+        @Html.AntiForgeryToken()
+
+        <input type="text"
+               class="form-control code-input mb-3"
+               name="code" id="codeInput"
+               maxlength="6" inputmode="numeric" pattern="[0-9]*"
+               autocomplete="one-time-code" autofocus
+               placeholder="——————" />
+
+        <button type="submit" class="btn btn-auth">Підтвердити номер</button>
+    </form>
+
+    <button class="btn btn-link mt-3 small resend-btn" id="resendBtn"
+            onclick="resendCode()" disabled style="color: var(--sh-text-muted);">
+        Надіслати код повторно <span id="resendTimer">(60с)</span>
+    </button>
+
+</div>
+
+@section Scripts {
+<script>function fillCode(code) {
+        var input = document.getElementById('codeInput');
+        input.value = code;
+        input.focus();
+        setTimeout(function () { input.closest('form').submit(); }, 400);
+    }
+
+    document.getElementById('codeInput').addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '');
+        if (this.value.length === 6) this.closest('form').submit();
+    });
+
+    // Таймер повторного надсилання
+    var seconds = 60;
+    var timerEl = document.getElementById('resendTimer');
+    var btnEl   = document.getElementById('resendBtn');
+    var interval = setInterval(function () {
+        seconds--;
+        timerEl.textContent = '(' + seconds + 'с)';
+        if (seconds <= 0) {
+            clearInterval(interval);
+            timerEl.textContent = '';
+            btnEl.disabled = false;
+            btnEl.style.color = 'var(--sh-accent)';
+        }
+    }, 1000);
+
+    function resendCode() {
+        fetch('/Auth/ResendPhoneCode', { method: 'POST', headers: { 'RequestVerificationToken': document.querySelector('[name=__RequestVerificationToken]').value } })
+            .then(function () {
+                seconds = 60;
+                btnEl.disabled = true;
+                btnEl.style.color = 'var(--sh-text-muted)';
+                interval = setInterval(function () {
+                    seconds--;
+                    timerEl.textContent = '(' + seconds + 'с)';
+                    if (seconds <= 0) {
+                        clearInterval(interval);
+                        timerEl.textContent = '';
+                        btnEl.disabled = false;
+                        btnEl.style.color = 'var(--sh-accent)';
+                    }
+                }, 1000);
+            });
+    }</script>
+}
